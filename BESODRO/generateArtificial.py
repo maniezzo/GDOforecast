@@ -1,15 +1,15 @@
 import numpy as np, pandas as pd
-from MEBbootstrap import meboot
+from .MEBbootstrap import meboot
 from statsmodels.tsa.ar_model import AutoReg
 from scipy.optimize import linprog
 from scipy.optimize import minimize, LinearConstraint
-from prewhiten_recolor import prewhiten,recolor
+from .prewhiten_recolor import prewhiten,recolor
 
-def go_artificial(numCustomers,numCenters,numscen,gamma=1):
+def go_artificial(numCustomers,numCenters,numscen,seed,gamma=1):
    name = "dataframe_nocovid_full"
    # train series
    dfseries = pd.read_csv(f"../data/{name}.csv", usecols=[i for i in range(1, 53)])
-   df2, trueVal = add_bootstrap_columns(dfseries, n_new_cols=numCustomers, random_state=995)
+   df2, trueVal = add_bootstrap_columns(dfseries, n_new_cols=numCustomers, random_state=seed)
    print(df2.head())
 
    # distanze: prime righe/colunne centri, poi clienti

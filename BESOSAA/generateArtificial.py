@@ -1,9 +1,9 @@
 import numpy as np, pandas as pd
-from MEBbootstrap import meboot
+from .MEBbootstrap import meboot
 from statsmodels.tsa.ar_model import AutoReg
 from scipy.optimize import linprog
 from scipy.optimize import minimize, LinearConstraint
-from prewhiten_recolor import prewhiten,recolor
+from .prewhiten_recolor import prewhiten,recolor
 
 def go_artificial(numCustomers,numCenters,numscen,gamma=1,totdisp=1.1):
    """

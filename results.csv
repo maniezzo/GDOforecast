@@ -24,3 +24,8 @@ Optimize a model with 19952 rows, 19709 columns and 252872 nonzeros
 BESO DRO,n,52,m,100,ns,75, status opt, tscen,1.38,tbdro,57.64,assgn,15772.00,hndl,4590.00,tot,20362.00,overloads,[0. 0. 0. 0.],true overloads,[0. 0. 0. 0.]
 BESO DRO,n,52,m,100,ns,75, status opt, tscen,1.41,tbdro,114.45,assgn,15772.00,hndl,4590.00,tot,20362.00,overloads,[0. 0. 0. 0.],true overloads,[0. 0. 0. 0.]
 BESO DRO,n,52,m,100,ns,75, status opt, tscen,1.42,tbdro,170.16,assgn,15772.00,hndl,4590.00,tot,20362.00,overloads,[0. 0. 0. 0.],true overloads,[0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.38,tbdro,261.81,assgn,63325.00,hndl,2093.02,tot,65418.02,overloads,[ 0. 10.  6.  0.],true overloads,[ 0. 10.  6.  0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.23,tbdro,257.14,assgn,65007.00,hndl,2113.33,tot,2067120.33,overloads,[0. 8. 6. 0.],true overloads,[0. 8. 6. 0.]
+BESO DRO,n,50,m,100,ns,75, status heu, tscen,1.30,tbdro,435.86,assgn,101021.00,hndl,1837.16,tot,3102858.16,overloads,[10.  6.  0.  5.],true overloads,[10.  6.  0.  5.]
+BESO DRO,n,50,m,30,ns,75, status opt, tscen,1.02,tbdro,207.66,assgn,65007.00,hndl,2110.14,tot,2067117.14,overloads,[0. 7. 6. 0.],true overloads,[0. 7. 6. 0.]
+BESO DRO,n,50,m,61,ns,75, status opt, tscen,1.80,tbdro,463.28,assgn,58676.00,hndl,2135.15,tot,2060811.15,overloads,[0. 7. 8. 0. 0.],true overloads,[0. 7. 8. 0. 0.]

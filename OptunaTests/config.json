@@ -3,7 +3,7 @@
   "numscen": 75,
   "numCustomers": 50,
   "commentC": "52 for use case",
-  "numCenters": 4,
+  "numCenters": 5,
   "commentCn": "4 in the use case",
   "numRep": 1,
   "commentR": "numero ripetizioni per istanza",
