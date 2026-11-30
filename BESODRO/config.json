@@ -6,10 +6,10 @@
    "numRep"   : 1, "commentR": "numero ripetizioni per istanza",
    "b"        : [], "commentB" : "indici client assegnabili a 2 DC, [] per nessuno",
    "h"        : [0,10,0,0],  "commentH" : "handling cost dei vari DC",
-   "totdisp": 1.2, "commentD": "capacita' totale DC rispetto a somma domande",
+   "totdispfact": 1.2, "commentD": "capacita' totale DC rispetto a somma domande",
    "m"        : 100,   "commentm" : "see formulation, num distributions",
    "d"        : 25,    "commentd" : "see formulation, num draws",
-   "gamma"    : 1,     "commentG" : "risk-avertness del decisore",
+   "gamma"    : 0,     "commentG" : "risk-avertness del decisore (log values, 0 indifferent)",
    "maxt"     : 900,   "commentT": "max solver CPU time, in seconds",
-   "isUseCase": false,  "commentU": "true caso d'uso, false istanze artificiali"
+   "isUseCase": false, "commentU": "true caso d'uso, false istanze artificiali"
 }

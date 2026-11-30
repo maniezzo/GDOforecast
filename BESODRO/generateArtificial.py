@@ -1,11 +1,17 @@
 import numpy as np, pandas as pd
-from .MEBbootstrap import meboot
+try:
+    from .MEBbootstrap import meboot
+except ImportError:
+    from MEBbootstrap import meboot
 from statsmodels.tsa.ar_model import AutoReg
 from scipy.optimize import linprog
-from scipy.optimize import minimize, LinearConstraint
-from .prewhiten_recolor import prewhiten,recolor
+if __package__:
+    from .prewhiten_recolor import prewhiten, recolor
+else:
+    from prewhiten_recolor import prewhiten, recolor
+from util import oa_probabilities, forecast_month48
 
-def go_artificial(numCustomers,numCenters,numscen,seed,gamma=1):
+def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1):
    name = "dataframe_nocovid_full"
    # train series
    dfseries = pd.read_csv(f"../data/{name}.csv", usecols=[i for i in range(1, 53)])
@@ -22,21 +28,18 @@ def go_artificial(numCustomers,numCenters,numscen,seed,gamma=1):
    req = [] # bagged bootstrap forecasts
    testValBoost = [] # valori reali per ciascuna delle serie bootstrappate
    testVal = [] # valori reali per ciascuna serie selezionata
+   rng = np.random.default_rng(seed)
    for i in range(numCustomers):
       print(f"Bootsrapping client {i}")
-      b = meboot(df2.iloc[:,i],reps=numscen) # MEB bootstrap
+      b = meboot(df2.iloc[:,i],reps=numscen,rng=rng) # MEB bootstrap
       f = [] # una previsione per ogni serie bootstrappata
       testVal.append(trueVal[i])
       req.append(0)
       # AR(p) forecsts
       for col in range(numscen):
          y = b[:,col]  # the col'th bootstrapped series
-         z, model = prewhiten(y) # z is the prewhitened bootstrapped series
-         fit = AutoReg(z, lags=5, trend="c", seasonal=False).fit()
-         z_hat = fit.forecast(steps=3) # next 3, prewhitened
-         y_hat = recolor(z_hat, model, start=len(y)) # next 3, original
          # third-step-ahead point forecast
-         fc = y_hat[-1]
+         fc = forecast_month48(y)
          fc = np.round(fc,0)
          
          f.append(fc)
@@ -49,7 +52,7 @@ def go_artificial(numCustomers,numCenters,numscen,seed,gamma=1):
       
    print("Defining servers' capacities and costs ...")
    # definizione capacità center note le richieste
-   cap = generate_capacities(sum(req), numCenters, factor=1.1, power=1.1)
+   cap = generate_capacities(sum(req), numCenters, factor=totdispfact, power=1.1)
    cap = cap[::-1]  # reverse values
    print(f"Capacities {cap}")
    
@@ -69,7 +72,7 @@ def go_artificial(numCustomers,numCenters,numscen,seed,gamma=1):
       _, gs[s] = solve_transportation(dist.T, req, cap)
       sumgs += gamma*gs[s]
       #print(f"Transportation cost: {gs[s]}")
-   pOA = [gamma*gs[s]/sumgs for s in range(numscen)]
+   pOA = oa_probabilities(gs, gamma=gamma)
    return boots,fcast,h,pOA,dist,cap,testValBoost,testVal
 
 # estrae con replacement n_new_cols serie da df, per creare istanze artificiali

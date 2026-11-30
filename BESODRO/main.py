@@ -2,7 +2,8 @@ import pandas as pd, numpy as np
 import json, random
 from transportation import compute_transport
 from MEBbootstrap import meboot
-from BESOdroModel import go_BESOdro, oa_probabilities
+from BESOdroModel import go_BESOdro
+from util import oa_probabilities
 from generateArtificial import go_artificial
 
 # definizione del bootset via MEB bootstrapping
@@ -27,6 +28,7 @@ if __name__ == '__main__':
    isUseCase = conf["isUseCase"]
    numRep    = conf["numRep"]
    maxt      = conf["maxt"] # max solver CPU time
+   totdispfact = conf["totdispfact"] # fattore disponibilita' rispetto richieste
    b = conf["b"]  # num centri che servono
    h = conf["h"]  # handling cost
    m = conf["m"]  # num distribuzioni
@@ -46,14 +48,14 @@ if __name__ == '__main__':
    
    for irep in range(numRep):
       # inizio costruendomi il boostset (su disco, uguale a parità di seed)
-      compute_boostset(df, numscen=numscen)
+      compute_boostset(df.iloc[:45], numscen=numscen)
    
       if(isUseCase):
          req, gs = compute_transport(numscen)
          print("transportation costs:", gs)
          pOA = oa_probabilities(gs,gamma)
          req = np.loadtxt(f"../boostset/req{numscen}.csv", delimiter=",")
-         # legge le capacita
+         # legge le capacita'
          cap = pd.read_csv("capacities.csv", header=None).values.flatten()
          # legge i costi
          dfcost = pd.read_csv("costs.csv")
@@ -61,10 +63,10 @@ if __name__ == '__main__':
          # legge le richieste di ogni scenario
          numCustomers = req.shape[1]
          numCenters   = len(cap)
-         go_BESOdro(req, pOA, h, b, dist, cap, m, d, numscen, numCustomers, seed, test, maxt)
+         go_BESOdro(req, pOA, h, b, dist, cap, m, d, numscen, numCustomers,  seed, test, maxt)
       else:
          print("Non use case")
-         boots,history,h,pOA,cost,cap,testBoost,test = go_artificial(numCustomers,numCenters,numscen,seed)
+         boots,history,h,pOA,cost,cap,testBoost,test = go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=gamma)
          go_BESOdro(np.array(history).T, pOA, h, b, cost.T, cap, m, d, numscen, numCustomers, seed, test, maxt)
       seed += 3
 

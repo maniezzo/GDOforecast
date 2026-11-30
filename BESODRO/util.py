@@ -46,9 +46,54 @@ def ar_rolling_forecast(y, p, n_forecast, trend="c"):
     forecasts = []
 
     for _ in range(n_forecast):
-        model = AutoReg(history, lags=p, trend=trend, old_names=False).fit()
+        model = AutoReg(history, lags=p, trend=trend).fit()
         next_value = model.predict(start=len(history), end=len(history) )[0]
         forecasts.append(next_value)
         history.append(next_value)
 
     return np.asarray(np.ceil(forecasts)) # numero di pallet intero
+
+
+# calcolo objective-aware probs, log space per tenere gamma significativo
+def oa_probabilities(g, gamma, wCust=None):
+   """calcola objective-aware probabilities p^OA_s
+   gamma: Relative weight of a scenario costing one standard deviation more
+   -log 2: Half the weight
+   0: Equal weight
+   +log 2: Twice the weight
+   wCust: pesi dei customer
+   """
+   g = np.asarray(g, dtype=float)
+   if g.ndim != 1 or g.size == 0 or not np.all(np.isfinite(g)):
+      raise ValueError("g must be a nonempty vector of finite scores.")
+
+   if wCust is None:
+      wCust = np.ones(g.size)  # Uniform baseline, no preferred customer
+   else:
+      wCust = np.asarray(wCust, dtype=float)
+      if (wCust.shape != g.shape or not np.all(np.isfinite(wCust))
+              or np.any(wCust < 0) or not np.any(wCust > 0)):
+         raise ValueError("a must match g, be nonnegative, and have positive mass")
+
+   sd = g.std(ddof=0)
+   g_scaled = (g - g.mean()) / sd if sd > 0 else np.zeros_like(g)
+
+   # log space to avoid exponential overflow
+   positive = wCust > 0
+   log_weights = np.log(wCust[positive]) + gamma * g_scaled[positive]
+   weights = np.exp(log_weights - log_weights.max())
+
+   p = np.zeros_like(g)
+   p[positive] = weights / weights.sum()
+   return p
+
+# forecast 3 months ahead
+def forecast_month48(y):
+   if len(y) != 45:
+      raise ValueError(f"Expected 45 training months, got {len(y)}")
+
+   z, model = prewhiten(y, period=12, relative=True)
+   fit = AutoReg(z, lags=1, trend="c", seasonal=False).fit()
+   z_hat = fit.forecast(steps=3)
+   y_hat = recolor(z_hat, model, start=len(y))[-1]
+   return int(np.rint(y_hat))

@@ -1,5 +1,5 @@
 import numpy as np, pandas as pd, os
-from util import prewhiten,recolor,ar_rolling_forecast
+from util import prewhiten,recolor,ar_rolling_forecast, forecast_month48
 
 # legge i dati per il problema di trasporto
 def read_TPdata(numscen):
@@ -17,15 +17,8 @@ def read_TPdata(numscen):
       for i in range(numCustomers):
          # leggo serie bbotstapped e costruisco lo scenario
          df = pd.read_csv(f"../boostset/boost{i}.csv",header=None)
-         x = df.iloc[s,:-3].to_numpy()
-
-         # prewhitening, forecasting, recoloring and getting the 3mh point forecast
-         pwx, params = prewhiten(x)  # prewhiten
-         f = ar_rolling_forecast(pwx, 1, 3, "n")
-         f48 = np.append(pwx, f)
-         x_back = recolor(f48, params)  # recolr
-         # print(f"serie {i} forecast {x_back[-3:]} <-> true {ds[-3:].to_numpy()}")
-         r = np.ceil(x_back[-1])
+         x = df.iloc[s,:].to_numpy()
+         r = forecast_month48(df.iloc[s, :].to_numpy())
          _req.append(r)
       req.append( np.array(_req))
    return cost, cap, np.array(req)
@@ -35,10 +28,10 @@ from scipy.optimize import linprog
 from scipy.sparse import kron, eye, csr_matrix
 
 def compute_transport(numscen):
-   if(os.path.exists(f"transpCosts{numscen}.csv")):
-      gs = np.loadtxt(f"transpCosts{numscen}.csv", delimiter=",")
-      reqGlob = np.loadtxt(f"../boostset/req{numscen}.csv", delimiter=",")
-      return reqGlob,gs
+   #if(os.path.exists(f"transpCosts{numscen}.csv")):
+   #   gs = np.loadtxt(f"transpCosts{numscen}.csv", delimiter=",")
+   #   reqGlob = np.loadtxt(f"../boostset/req{numscen}.csv", delimiter=",")
+   #   return reqGlob,gs
 
    cost, cap, reqGlob = read_TPdata(numscen)
    np.savetxt(f"../boostset/req{numscen}.csv", reqGlob, delimiter=",", fmt="%.0f")

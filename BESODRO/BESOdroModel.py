@@ -2,8 +2,9 @@ import numpy as np, pandas as pd
 import gurobipy as gp
 from gurobipy import GRB
 import sys,os,time
+from util import oa_probabilities, forecast_month48
 
-def build_beso_dro( rho, p_OA, c, h, Q, b, m, d, M=9999999, seed=None, fixed_x=None ):
+def build_beso_dro( rho, p_OA, c, h, Q, b, m, d, M=1e6, seed=None, fixed_x=None ):
    """
    Build the BESO-DRO model without solving it.
    Parameters
@@ -167,36 +168,6 @@ def build_beso_dro( rho, p_OA, c, h, Q, b, m, d, M=9999999, seed=None, fixed_x=N
    model.update()
    
    return model, x, q, eps, z, w
-
-# calcolo objective-aware probs
-def oa_probabilities(g, gamma, a=None):
-   """calcola objective-aware probabilities p^OA_s"""
-   g = np.asarray(g, dtype=float)
-   if g.ndim != 1 or g.size == 0 or not np.all(np.isfinite(g)):
-      raise ValueError("g must be a nonempty vector of finite scores.")
-   if not np.isfinite(gamma):
-      raise ValueError("gamma must be finite.")
-   
-   if a is None:
-      a = np.ones(g.size)  # Uniform baseline; normalization cancels
-   else:
-      a = np.asarray(a, dtype=float)
-      if (a.shape != g.shape or not np.all(np.isfinite(a))
-            or np.any(a < 0) or not np.any(a > 0)):
-         raise ValueError("a must match g, be nonnegative, and have positive mass")
-   
-   sd = g.std(ddof=0)
-   g_scaled = (g - g.mean()) / sd if sd > 0 else np.zeros_like(g)
-   
-   # log space to avoid exponential overflow
-   positive = a > 0
-   log_weights = np.log(a[positive]) + gamma * g_scaled[positive]
-   weights = np.exp(log_weights - log_weights.max())
-   
-   p = np.zeros_like(g)
-   p[positive] = weights / weights.sum()
-   return p
-
 
 # un po' di postprocessing sui risultati
 def resultsKPI(name,cap, req, numscen, asgn, q, cost, h, trueVal, tol=1e-6, M=1e6):
