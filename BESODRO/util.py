@@ -1,27 +1,75 @@
-import numpy as np
-from scipy.signal import lfilter
-from statsmodels.regression.linear_model import yule_walker
+import math, numpy as np
 from statsmodels.tsa.ar_model import AutoReg
+from scipy.optimize import minimize_scalar
 
-def prewhiten(x, s=12, p=2):
-   #Remove linear trend + seasonal means, then whiten with AR(p)
-   t = np.arange(len(x))
-   trend = np.polyfit(t, x, 1)  # linear trend coefficients
-   r = x - np.polyval(trend, t)
-   seas = np.array([r[t % s == k].mean() for k in range(s)])
-   r = r - seas[t % s]  # deseasoned residual
-   phi = yule_walker(r, order=p, method="mle")[0]
-   a = np.r_[1.0, -phi]  # AR polynomial A(z)
-   e = lfilter(a, [1.0], r)  # white residuals
-   return e, (trend, seas, a)
+def prewhiten(y, period=12, relative=True):
+   """Linear trend + multiplicative seasonality, with optional AR forecasting.
+   This removes deterministic structure, not serial dependence.
+   The returned z will be an input to an AR model.
+   No logarithm of y is taken. Assumptions: regularly sampled positive data,
+   an approximately linear trend, and a repeating seasonal multiplier profile.
+       relative=True:  y[t] = (a + b*t) * S[t % period] * (1 + z[t])
+       relative=False: y[t] = (a + b*t) * S[t % period] + z[t]
 
-def recolor(e, params):
-   #inverse of prewhiten: undo AR, add seasonality and trend back
-   trend, seas, a = params
-   t = np.arange(len(e))
-   r = lfilter([1.0], a, e)
-   return r + seas[t % len(seas)] + np.polyval(trend, t)
+   Use relative residuals when remainder fluctuations scale with the baseline;
+   use absolute residuals when their magnitude is approximately constant.
+   Stationarity and forecast quality must be assessed on the actual data.
+   Fit the decomposition and AR afresh at each training origin in validation.
+   """
+   y = np.asarray(y, dtype=float)
+   if y.ndim != 1 or period < 2 or len(y) < 2 * period:
+      raise ValueError("The series needs to have at least two full seasonal cycles")
+   if not np.all(np.isfinite(y) & (y > 0)):
+      raise ValueError("Demand must be positive and finite")
 
+   def monthly_levels(trend):
+      return (np.bincount(phase, weights=trend * y) /
+              np.bincount(phase, weights=trend ** 2))
+
+   def loss(b):
+      trend = 1 + b * t
+      return np.sum((y - trend * monthly_levels(trend)[phase]) ** 2)
+
+   t = np.linspace(-1, 1, len(y))
+   phase = np.arange(len(y)) % period
+
+   fit = minimize_scalar(loss, bounds=(-1, 1), method="bounded")
+   if not fit.success:
+      raise RuntimeError(fit.message)
+   b = fit.x
+   levels = monthly_levels(1 + b * t)
+   baseline = (1 + b * t) * levels[phase]
+   model = dict(level=(1 - b) * levels.mean(),
+                slope=2 * b * levels.mean() / (len(y) - 1),
+                seasonal=levels / levels.mean(), period=period,
+                n_train=len(y), relative=relative)
+   return (y / baseline - 1 if relative else y - baseline), model
+
+def recolor(z, model, *, start=0):
+   """Restore historical values or forecasts to the original scale.
+   For historical reconstruction, use start=0 (default).
+   For forecasts immediately after training, use start=model['n_train'].
+   More generally start is a zero-based index on the ORIGINAL time axis.
+   Future trend is extrapolated linearly and seasonal multipliers repeat.
+   An AR forecast can violate positivity; this raises instead of clipping.
+   No AR filtering or integration is done here; z must already be forecast.
+   """
+   z = np.asarray(z, dtype=float)
+   if z.ndim != 1 or not np.all(np.isfinite(z)):
+      raise ValueError("z must be a finite one-dimensional array")
+   if isinstance(start, bool) or not isinstance(start, (int, np.integer)) or start < 0:
+      raise ValueError("start must be a nonnegative integer")
+
+   t = start + np.arange(len(z))
+   trend = model["level"] + model["slope"] * t
+   if np.any(trend <= 0) or not np.all(np.isfinite(trend)):
+      raise ValueError("The fitted trend must stay positive and finite")
+
+   baseline = trend * model["seasonal"][t % model["period"]]
+   y = baseline * (1 + z) if model["relative"] else baseline + z
+   if np.any(y <= 0) or not np.all(np.isfinite(y)):
+      raise ValueError("Recoloring produced a nonpositive or nonfinite value")
+   return y
 
 # AR(p) rolling
 def ar_rolling_forecast(y, p, n_forecast, trend="c"):
@@ -53,16 +101,16 @@ def ar_rolling_forecast(y, p, n_forecast, trend="c"):
 
     return np.asarray(np.ceil(forecasts)) # numero di pallet intero
 
-
 # calcolo objective-aware probs, log space per tenere gamma significativo
 def oa_probabilities(g, gamma, wCust=None):
    """calcola objective-aware probabilities p^OA_s
-   gamma: Relative weight of a scenario costing one standard deviation more
+   gamma: peso di uno scenario che costa una standard deviation in più
    -log 2: Half the weight
    0: Equal weight
    +log 2: Twice the weight
-   wCust: pesi dei customer
+   wCust: peso di ciascun customer
    """
+   gamma = math.log(gamma)
    g = np.asarray(g, dtype=float)
    if g.ndim != 1 or g.size == 0 or not np.all(np.isfinite(g)):
       raise ValueError("g must be a nonempty vector of finite scores.")
@@ -96,4 +144,4 @@ def forecast_month48(y):
    fit = AutoReg(z, lags=1, trend="c", seasonal=False).fit()
    z_hat = fit.forecast(steps=3)
    y_hat = recolor(z_hat, model, start=len(y))[-1]
-   return int(np.rint(y_hat))
+   return int(np.ceil(y_hat))

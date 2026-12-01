@@ -5,10 +5,6 @@ except ImportError:
     from MEBbootstrap import meboot
 from statsmodels.tsa.ar_model import AutoReg
 from scipy.optimize import linprog
-if __package__:
-    from .prewhiten_recolor import prewhiten, recolor
-else:
-    from prewhiten_recolor import prewhiten, recolor
 from util import oa_probabilities, forecast_month48
 
 def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1):
@@ -40,8 +36,7 @@ def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1):
          y = b[:,col]  # the col'th bootstrapped series
          # third-step-ahead point forecast
          fc = forecast_month48(y)
-         fc = np.round(fc,0)
-         
+
          f.append(fc)
          req[i] += fc
          testValBoost.append(trueVal[i])

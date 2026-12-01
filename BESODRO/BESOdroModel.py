@@ -290,13 +290,13 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
       print("Worst expected recourse bound:", z.X)
       _, peak_loads, overloads, indover, true_loads, true_overloads, assignment_cost, handling_cost, true_cost = resultsKPI(
          "BESO DRO", cap, req, numscen, assignments, q, cost.T, h, test)
-      loads, overloads = check_test(assignments, cap, test)
+      loads, train_overloads = check_test(assignments, cap, test)
       with open("../results.csv", "a") as f:
          f.write(f"BESO DRO,n,{n},m,{m},ns,{ns}, status {status}, tscen,{tscen:.2f},tbdro,{tbdro:.2f},"
                  f"assgn,{assignment_cost:.2f},"
                  f"hndl,{handling_cost:.2f},"
                  f"tot,{true_cost:.2f},"
-                 f"overloads,{overloads},"
+                 f"overloads,{train_overloads},"
                  f"true overloads,{true_overloads}\n")
       
       print(f"n.rows {model.NumConstrs} n.cols {model.NumVars} n.non0 {model.NumNZs}")

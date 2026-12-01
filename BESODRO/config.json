@@ -9,7 +9,7 @@
    "totdispfact": 1.2, "commentD": "capacita' totale DC rispetto a somma domande",
    "m"        : 100,   "commentm" : "see formulation, num distributions",
    "d"        : 25,    "commentd" : "see formulation, num draws",
-   "gamma"    : 0,     "commentG" : "risk-avertness del decisore (log values, 0 indifferent)",
+   "gamma"    : 1,     "commentG" : "risk-avertness del decisore (>0, poi log. 1 indifferente)",
    "maxt"     : 900,   "commentT": "max solver CPU time, in seconds",
    "isUseCase": false, "commentU": "true caso d'uso, false istanze artificiali"
 }
