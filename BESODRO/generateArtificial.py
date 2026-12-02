@@ -3,72 +3,94 @@ try:
     from .MEBbootstrap import meboot
 except ImportError:
     from MEBbootstrap import meboot
-from statsmodels.tsa.ar_model import AutoReg
 from scipy.optimize import linprog
 from util import oa_probabilities, forecast_month48
 
-def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1):
+def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1,mu=1,kappa=1):
    name = "dataframe_nocovid_full"
    # train series
    dfseries = pd.read_csv(f"../data/{name}.csv", usecols=[i for i in range(1, 53)])
-   df2, trueVal = add_bootstrap_columns(dfseries, n_new_cols=numCustomers, random_state=seed)
-   print(df2.head())
+   dfBaseCols, trueVal = add_bootstrap_columns(dfseries, n_new_cols=numCustomers, random_state=seed)
+   #print(dfBaseCols.head())
 
-   # distanze: prime righe/colunne centri, poi clienti
+   # distanze: prime righe/colonne centri, poi clienti
    dist = pd.read_csv(f"../matrice0.csv",header=None).values
    dist = dist[numCenters:(numCenters+numCustomers),:numCenters]
    
    # bootstrapping
-   boots=[] # lista (3d) serie bootstrappate
-   fcast=[] # lista (2d) previsioni serie in boots
-   req = [] # bagged bootstrap forecasts
-   testValBoost = [] # valori reali per ciascuna delle serie bootstrappate
-   testVal = [] # valori reali per ciascuna serie selezionata
+   boots = []  # lista (3d) serie bootstrappate
+   fcast = []  # lista (2d) previsioni serie in boots
+   req = []  # bagged bootstrap forecasts
+   testValBoost = []  # valori reali per ciascuna delle serie bootstrappate
+   testVal = []  # valori reali per ciascuna serie selezionata
    rng = np.random.default_rng(seed)
    for i in range(numCustomers):
-      print(f"Bootsrapping client {i}")
-      b = meboot(df2.iloc[:,i],reps=numscen,rng=rng) # MEB bootstrap
-      f = [] # una previsione per ogni serie bootstrappata
+      print(f"Bootsrapping customer {i}")
+      b = meboot(dfBaseCols.iloc[:, i], reps=numscen, rng=rng)  # MEB bootstrap
+      f = []  # una previsione per ogni serie bootstrappata
       testVal.append(trueVal[i])
       req.append(0)
       # AR(p) forecsts
       for col in range(numscen):
-         y = b[:,col]  # the col'th bootstrapped series
+         y = b[:, col]  # the col'th bootstrapped series
          # third-step-ahead point forecast
          fc = forecast_month48(y)
 
          f.append(fc)
          req[i] += fc
          testValBoost.append(trueVal[i])
-         
-      req[i] = np.ceil(req[i]/numscen) # previsione assoluta bootstrap
-      boots.append(b)                  # serie bootstrappate
-      fcast.append(np.array(f))        # previsioni serie bootstrap
-      
+
+      req[i] = np.ceil(req[i] / numscen)  # previsione assoluta bootstrap
+      boots.append(b)  # serie bootstrappate
+      fcast.append(np.array(f))  # previsioni serie bootstrap
+   print(f"Forecasts: {req}")
+   print(f"True vals: {trueVal}")
+
+   # kappa > 1 favors higher forecasts within each customer's bootstrap pool
+   if kappa != 1:
+      for j in range(numCustomers):
+         forecasts = np.asarray(fcast[j], dtype=float)
+         sd = forecasts.std(ddof=0)
+         if sd == 0:
+            continue
+
+         z = (forecasts - forecasts.mean()) / sd
+         score = np.log(kappa) * z
+         weights = np.exp(score - score.max())
+         weights /= weights.sum()
+
+         idx = rng.choice(numscen, size=numscen, replace=True, p=weights)
+         fcast[j] = forecasts[idx]
+         boots[j] = boots[j][:, idx]  # keep trajectories aligned with forecasts
+
    print("Defining servers' capacities and costs ...")
    # definizione capacità center note le richieste
    cap = generate_capacities(sum(req), numCenters, factor=totdispfact, power=1.1)
    cap = cap[::-1]  # reverse values
    print(f"Capacities {cap}")
-   
+
    # calcolo dei costi h di inventory, base min delle distanze per customer
    h = solve_h(np.min(dist, axis=0), cap).flatten()
    print(f"Inventory costs {h}")
-   
+
    # calcolo g_s
    print("Computing Objective-aware probabilities ...")
-   gs = []
-   sumgs=0
+   # Righe = scenari, colonne = clienti
+   scenario_req = np.asarray(fcast, dtype=float).T
+
+   # fs[s] e gs[s] si riferiscono alla stessa domanda scenario_req[s]
+   fs = scenario_req.sum(axis=1)
+   gs = np.empty(numscen, dtype=float)
    for s in range(numscen):
-      req = []
-      for j in range(numCustomers):
-         req.append(fcast[j][s])
-      gs.append(-1)
-      _, gs[s] = solve_transportation(dist.T, req, cap)
-      sumgs += gamma*gs[s]
-      #print(f"Transportation cost: {gs[s]}")
-   pOA = oa_probabilities(gs, gamma=gamma)
-   return boots,fcast,h,pOA,dist,cap,testValBoost,testVal
+      _, gs[s] = solve_transportation(dist.T, scenario_req[s], cap)
+
+   def standardize(x):
+      sd = x.std(ddof=0)
+      return (x - x.mean()) / sd if sd > 0 else np.zeros_like(x)
+
+   pOA = oa_probabilities(standardize(fs), standardize(gs), mu=mu, gamma=gamma)
+
+   return boots, fcast, h, pOA, dist, cap, testValBoost, testVal
 
 # estrae con replacement n_new_cols serie da df, per creare istanze artificiali
 def add_bootstrap_columns(df, n_new_cols, random_state=None):
@@ -89,6 +111,7 @@ def add_bootstrap_columns(df, n_new_cols, random_state=None):
 
    # Sample column names with replacement
    sampled_cols = rng.choice(df.columns, size=n_new_cols, replace=True)
+   print(f"Boot cols {sampled_cols}")
 
    # Select the sampled columns (duplicates allowed)
    sampled_df = df[sampled_cols]

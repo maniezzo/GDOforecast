@@ -34,6 +34,8 @@ if __name__ == '__main__':
    m = conf["m"]  # num distribuzioni
    d = conf["d"]  # num draws per distribuzione
    gamma   = conf["gamma"] # risk-avertness del decisore
+   mu      = conf["mu"] # attenzione a scenari sfaveroveli
+   kappa   = conf["kappa"]
    np.random.seed(seed)
    random.seed(seed)
 
@@ -66,7 +68,7 @@ if __name__ == '__main__':
          go_BESOdro(req, pOA, h, b, dist, cap, m, d, numscen, numCustomers,  seed, test, maxt)
       else:
          print("Non use case")
-         boots,history,h,pOA,cost,cap,testBoost,test = go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=gamma)
+         boots,history,h,pOA,cost,cap,testBoost,test = go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=gamma, mu=mu, kappa=kappa)
          go_BESOdro(np.array(history).T, pOA, h, b, cost.T, cap, m, d, numscen, numCustomers, seed, test, maxt)
       seed += 3
 

@@ -101,39 +101,29 @@ def ar_rolling_forecast(y, p, n_forecast, trend="c"):
 
     return np.asarray(np.ceil(forecasts)) # numero di pallet intero
 
-# calcolo objective-aware probs, log space per tenere gamma significativo
-def oa_probabilities(g, gamma, wCust=None):
-   """calcola objective-aware probabilities p^OA_s
-   gamma: peso di uno scenario che costa una standard deviation in più
-   -log 2: Half the weight
-   0: Equal weight
-   +log 2: Twice the weight
-   wCust: peso di ciascun customer
+# calcolo objective-aware probs, log space per tenere parametri significativo
+def oa_probabilities(f, g, mu, gamma):
+   """Calcola p_s^OA proporzionale a mu**f_s * gamma**g_s.
+
+   f, g: domanda totale e costo di trasporto standardizzati per scenario.
+   mu, gamma: moltiplicatori del peso relativo per un aumento di una
+   deviazione standard della domanda o del costo, a parità dell'altro.
+   1 = neutro, 2 = peso doppio, 0.5 = peso dimezzato.
    """
-   gamma = math.log(gamma)
+   f = np.asarray(f, dtype=float)
    g = np.asarray(g, dtype=float)
-   if g.ndim != 1 or g.size == 0 or not np.all(np.isfinite(g)):
-      raise ValueError("g must be a nonempty vector of finite scores.")
 
-   if wCust is None:
-      wCust = np.ones(g.size)  # Uniform baseline, no preferred customer
-   else:
-      wCust = np.asarray(wCust, dtype=float)
-      if (wCust.shape != g.shape or not np.all(np.isfinite(wCust))
-              or np.any(wCust < 0) or not np.any(wCust > 0)):
-         raise ValueError("a must match g, be nonnegative, and have positive mass")
+   if f.ndim != 1 or f.size == 0 or f.shape != g.shape:
+      raise ValueError("f and g must be nonempty vectors of the same length.")
+   if not (np.isfinite(f).all() and np.isfinite(g).all()):
+      raise ValueError("Scenario scores must be finite.")
+   if not (np.isfinite(mu) and mu > 0 and np.isfinite(gamma) and gamma > 0):
+      raise ValueError("mu and gamma must be finite and strictly positive.")
 
-   sd = g.std(ddof=0)
-   g_scaled = (g - g.mean()) / sd if sd > 0 else np.zeros_like(g)
-
-   # log space to avoid exponential overflow
-   positive = wCust > 0
-   log_weights = np.log(wCust[positive]) + gamma * g_scaled[positive]
-   weights = np.exp(log_weights - log_weights.max())
-
-   p = np.zeros_like(g)
-   p[positive] = weights / weights.sum()
-   return p
+   score = np.log(mu) * f + np.log(gamma) * g
+   weights = np.exp(score - score.max())
+   pOA = weights / weights.sum()
+   return pOA
 
 # forecast 3 months ahead
 def forecast_month48(y):

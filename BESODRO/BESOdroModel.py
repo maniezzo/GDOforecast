@@ -268,16 +268,17 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
    )
    tscen = time.process_time() - tstart  # time for scenario preparation
    
+   model.Params.LogToConsole = 0
    # --- Bias strongly toward finding feasible solutions early ---
    model.Params.MIPFocus = 1  # Primary feasibility focus
-   model.Params.NoRelHeurTime = 10  # Up to 10 sec for pre-root NoRel heuristic
+   model.Params.NoRelHeurTime = num_dcs  # Up to 10 sec for pre-root NoRel heuristic
    # model.Params.Heuristics = 0.5  # Spend 50% of effort on primal heuristics
    
    # --- Strengthen neighborhood‑search heuristics ---
-   model.Params.SubMIPNodes = 2000  # Let RINS explore larger neighborhoods
-   model.Params.PumpPasses = 10  # More feasibility‑pump passes
+   model.Params.SubMIPNodes = 10*numCustomers  # Let RINS explore larger neighborhoods
+   model.Params.PumpPasses = num_dcs  # More feasibility‑pump passes
    
-   model.Params.TimeLimit = 900  # or model.setParam('TimeLimit', 900), in seconds
+   model.Params.TimeLimit = maxt  # or model.setParam('TimeLimit', 900), in seconds
    model.Params.MIPGap = 0.0001  # 0.01% relative optimality gap
    model.optimize()
    tbdro = time.process_time() - tscen
@@ -285,12 +286,13 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
    if model.SolCount > 0:
       status = "opt" if model.Status == 2 else "heu"
       assignments = [(i,j) for i,j in x if x[i,j].X > 0.5]
+      print(f"Assign {assignments}")
       print(f"n.rows {model.NumConstrs} n.cols {model.NumVars} n.non0 {model.NumNZs}")
       print(f"Objective: {model.ObjVal:.3f} t.cpu {model.Runtime:.3f}")
       print("Worst expected recourse bound:", z.X)
-      _, peak_loads, overloads, indover, true_loads, true_overloads, assignment_cost, handling_cost, true_cost = resultsKPI(
+      _, peak_loads, train_overloads, indover, true_loads, true_overloads, assignment_cost, handling_cost, true_cost = resultsKPI(
          "BESO DRO", cap, req, numscen, assignments, q, cost.T, h, test)
-      loads, train_overloads = check_test(assignments, cap, test)
+      loads, overloads = check_test(assignments, cap, test)
       with open("../results.csv", "a") as f:
          f.write(f"BESO DRO,n,{n},m,{m},ns,{ns}, status {status}, tscen,{tscen:.2f},tbdro,{tbdro:.2f},"
                  f"assgn,{assignment_cost:.2f},"
@@ -302,7 +304,7 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
       print(f"n.rows {model.NumConstrs} n.cols {model.NumVars} n.non0 {model.NumNZs}")
       print(f"Objective: {model.ObjVal:.3f} t.cpu {model.Runtime:.3f}")
       print("Peak loads:", peak_loads)
-      print(f"True loads {loads} Overloads:, {overloads}")
+      print(f"True loads {loads} True_overloads:, {overloads}")
    else:
       print("No feasible solution found. Gurobi status:", model.Status)
    return true_cost

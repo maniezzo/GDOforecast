@@ -1,5 +1,8 @@
 import numpy as np, pandas as pd, os
 from util import prewhiten,recolor,ar_rolling_forecast, forecast_month48
+# librerie per il problema di trasporto
+from scipy.optimize import linprog
+from scipy.sparse import kron, eye, csr_matrix
 
 # legge i dati per il problema di trasporto
 def read_TPdata(numscen):
@@ -22,10 +25,6 @@ def read_TPdata(numscen):
          _req.append(r)
       req.append( np.array(_req))
    return cost, cap, np.array(req)
-
-# librerie per il problema di trasporto
-from scipy.optimize import linprog
-from scipy.sparse import kron, eye, csr_matrix
 
 def compute_transport(numscen):
    #if(os.path.exists(f"transpCosts{numscen}.csv")):
