@@ -1,10 +1,13 @@
 import numpy as np, pandas as pd
+from scipy.optimize import linprog
 try:
     from .MEBbootstrap import meboot
 except ImportError:
     from MEBbootstrap import meboot
-from scipy.optimize import linprog
-from util import oa_probabilities, forecast_month48
+try:
+    from .util import oa_probabilities, forecast_month48
+except ImportError:
+    from util import oa_probabilities, forecast_month48
 
 def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1,mu=1,kappa=1):
    name = "dataframe_nocovid_full"

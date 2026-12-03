@@ -2,7 +2,10 @@ import numpy as np, pandas as pd
 import gurobipy as gp
 from gurobipy import GRB
 import sys,os,time
-from util import oa_probabilities, forecast_month48
+try:
+   from .util import oa_probabilities, forecast_month48
+except ImportError:
+   from util import oa_probabilities, forecast_month48
 
 def build_beso_dro( rho, p_OA, c, h, Q, b, m, d, M=1e6, seed=None, fixed_x=None ):
    """
