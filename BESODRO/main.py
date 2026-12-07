@@ -41,7 +41,7 @@ if __name__ == '__main__':
 
    with open("../results.csv", "a") as f:
       f.write(f"ncust,{numCustomers},ncent,{numCenters},nscen,{numscen},"
-              f"b,{b},gamma,{gamma},maxt,{maxt}--\n")
+              f"b,{b},gamma,{gamma},mu,{mu},kappa,{kappa},totdispfact,{totdispfact},maxt,{maxt}--\n")
 
    name = "dataframe_nocovid_full"
    df = pd.read_csv(f"../data/{name}.csv", usecols=[i for i in range(1, 53)])
