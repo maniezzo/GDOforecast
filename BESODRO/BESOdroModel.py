@@ -249,7 +249,7 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
    '''
    # trasforma indici in array rhs per assegnamento
    b = np.ones(numCustomers)
-   for i in range(len(bind)): b[bind[i]] += 1
+   for i in bind: b[bind[i]] += 1
    
    # Keep the requested number of distributions separate from the number of DCs.
    n = numCustomers
@@ -301,7 +301,7 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
                  f"assgn,{assignment_cost:.2f},"
                  f"hndl,{handling_cost:.2f},"
                  f"tot,{true_cost:.2f},"
-                 f"overloads,{train_overloads},"
+                 f"overloads,{np.round(train_overloads,2)},"
                  f"true overloads,{true_overloads}\n")
       
       print(f"n.rows {model.NumConstrs} n.cols {model.NumVars} n.non0 {model.NumNZs}")
