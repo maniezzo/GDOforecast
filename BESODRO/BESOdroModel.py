@@ -249,7 +249,9 @@ def go_BESOdro(req, p_OA, h, bind, cost, cap, m, d, numscen, numCustomers, seed,
    '''
    # trasforma indici in array rhs per assegnamento
    b = np.ones(numCustomers)
-   for i in bind: b[bind[i]] += 1
+   colavg = np.mean(req, axis=0) # media richieste per cliente
+   idxHighReq = np.argsort(-colavg) # clienti ordinati per richieste calanti
+   for i in range(bind): b[idxHighReq[i]] += 1
    
    # Keep the requested number of distributions separate from the number of DCs.
    n = numCustomers

@@ -7,7 +7,7 @@
   "commentCn": "4 in the use case",
   "numRep": 5,
   "commentR": "numero ripetizioni per istanza",
-  "b": 0,
+  "b": 9,
   "commentB": "numero client assegnabili a 2 DC, 0 per nessuno",
   "h": [
     0,
@@ -18,7 +18,7 @@
   "commentH": "handling cost dei vari DC",
   "totdispfact": 1.25,
   "commentD": "capacita' totale DC rispetto a somma domande",
-  "m": 25,
+  "m": 100,
   "commentm": "see formulation, num distributions",
   "d": 25,
   "commentd": "see formulation, num draws",
