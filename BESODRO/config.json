@@ -1,13 +1,13 @@
 {
   "seed": 666,
   "numscen": 75,
-  "numCustomers": 50,
+  "numCustomers": 150,
   "commentC": "52 for use case",
-  "numCenters": 5,
+  "numCenters": 15,
   "commentCn": "4 in the use case",
   "numRep": 5,
   "commentR": "numero ripetizioni per istanza",
-  "b": 9,
+  "b": 0,
   "commentB": "numero client assegnabili a 2 DC, 0 per nessuno",
   "h": [
     0,
@@ -28,7 +28,7 @@
   "commentMu": "sensibilita' a scenari sfaveroveli, 1 indifferente",
   "kappa": 2,
   "commentK": "sensibilita' alle previsioni alte individuali",
-  "maxt": 1200,
+  "maxt": 2400,
   "commentT": "max solver CPU time, in seconds",
   "isUseCase": false,
   "commentU": "true caso d'uso, false istanze artificiali"

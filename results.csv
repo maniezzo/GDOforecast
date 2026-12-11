@@ -1,58 +1,58 @@
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.1,maxt,1200--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.1,maxt,1200--
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.06,tbdro,149.86,assgn,58677.00,hndl,2086.93,tot,1060763.93,overloads,[0.0000000e+00 1.6453921e-06 0.0000000e+00 0.0000000e+00 0.0000000e+00],true overloads,[0. 0. 2. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.89,tbdro,322.09,assgn,59721.00,hndl,2090.74,tot,61811.74,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.94,tbdro,539.55,assgn,59514.00,hndl,2108.25,tot,1061622.25,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 1. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.78,tbdro,732.27,assgn,58606.00,hndl,2064.46,tot,1060670.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 6. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.83,tbdro,902.45,assgn,59149.00,hndl,2144.24,tot,3061293.24,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 2. 0. 3. 1.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,900--
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.83,tbdro,157.11,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.91,tbdro,311.45,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0.00000000e+00 2.67243422e-07 1.99975148e-10 0.00000000e+00  0.00000000e+00],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.92,tbdro,451.64,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.81,tbdro,572.14,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.83,tbdro,733.98,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.5,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.5,maxt,900--
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.83,tbdro,160.38,assgn,47206.00,hndl,1919.27,tot,49125.27,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.89,tbdro,305.08,assgn,47284.00,hndl,1942.47,tot,1049226.47,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 1. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status heu, tscen,0.88,tbdro,431.59,assgn,49239.00,hndl,1905.92,tot,51144.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.83,tbdro,553.36,assgn,46719.00,hndl,1905.43,tot,1048624.43,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 8. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.86,tbdro,707.89,assgn,47469.00,hndl,1987.09,tot,1049456.09,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 3.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.78,tbdro,162.81,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.89,tbdro,303.98,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0.00000000e+00 2.67243422e-07 1.99975148e-10 0.00000000e+00  0.00000000e+00],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.89,tbdro,441.91,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.75,tbdro,569.95,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.89,tbdro,731.23,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,1,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,1,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,900--
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.92,tbdro,338.91,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.88,tbdro,659.33,assgn,54215.00,hndl,2042.67,tot,1056257.67,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.98,tbdro,976.94,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.92,tbdro,1357.67,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.97,tbdro,1662.42,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,2,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,2,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,900--
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.92,tbdro,490.30,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.98,tbdro,789.56,assgn,54215.00,hndl,2042.67,tot,1056257.67,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.02,tbdro,1227.00,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,0.98,tbdro,1678.22,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.31,tbdro,2172.44,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,25,d,25,totdispfact,1.25,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,25,d,25,totdispfact,1.25,maxt,900--
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.77,tbdro,161.19,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.80,tbdro,304.62,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00  2.00003569e-10],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.84,tbdro,424.41,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.77,tbdro,565.33,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.84,tbdro,714.27,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,125,d,25,totdispfact,1.25,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,125,d,25,totdispfact,1.25,maxt,900--
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.78,tbdro,170.62,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,1.33,tbdro,327.16,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00  2.00003569e-10],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,1.02,tbdro,453.14,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,1.03,tbdro,591.45,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,1.31,tbdro,757.38,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,75,d,10,totdispfact,1.25,maxt,900--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,75,d,10,totdispfact,1.25,maxt,900--
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.75,tbdro,166.42,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.77,tbdro,306.61,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00  2.00003569e-10],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.81,tbdro,425.81,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.78,tbdro,560.31,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,75,ns,75, status opt, tscen,0.75,tbdro,705.41,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
-ncust,50,ncent,5,nscen,75,b,[],gamma,0.5,mu,0.5,kappa,2,m,75,d,40,totdispfact,1.25,maxt,1200--
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,75,d,40,totdispfact,1.25,maxt,1200--
 BESO DRO,n,50,m,25,ns,75, status opt, tscen,0.78,tbdro,125.55,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
 BESO DRO,n,50,m,25,ns,75, status opt, tscen,0.83,tbdro,253.70,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
 BESO DRO,n,50,m,25,ns,75, status opt, tscen,0.75,tbdro,356.16,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
@@ -64,3 +64,63 @@ BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.62,tbdro,228.55,assgn,56760.00,hn
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.52,tbdro,287.16,assgn,57173.00,hndl,2647.12,tot,2059820.12,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  0.  0. 26. 61.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.50,tbdro,359.56,assgn,57095.00,hndl,2833.65,tot,2059928.65,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  0.  4.  0. 95.]
 BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.55,tbdro,454.66,assgn,56768.00,hndl,2301.09,tot,4059069.09,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  7. 54. 31.  4.]
+ncust,50,ncent,5,nscen,75,b,3,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.45,tbdro,111.48,assgn,57376.00,hndl,2687.51,tot,1060063.51,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  0.  0.  0. 80.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.50,tbdro,229.02,assgn,56760.00,hndl,2427.33,tot,3059187.33,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0. 20. 36.  0. 30.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.50,tbdro,283.64,assgn,57173.00,hndl,2647.12,tot,2059820.12,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  0.  0. 26. 61.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.44,tbdro,355.55,assgn,57095.00,hndl,2833.65,tot,2059928.65,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  0.  4.  0. 95.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,453.33,assgn,56768.00,hndl,2301.09,tot,4059069.09,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  7. 54. 31.  4.]
+ncust,50,ncent,5,nscen,75,b,6,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,101.88,assgn,59626.00,hndl,3172.78,tot,3062798.78,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.   4.  18.   0. 134.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,228.53,assgn,58777.00,hndl,2609.21,tot,3061386.21,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.  20. 112.   0.  30.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.48,tbdro,312.61,assgn,59612.00,hndl,2993.75,tot,3062605.75,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  0. 53. 26. 87.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.39,tbdro,389.33,assgn,59470.00,hndl,3208.21,tot,2062678.21,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.   0.  63.   0. 124.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,502.59,assgn,59840.00,hndl,2770.60,tot,4062610.60,overloads,[0. 0. 0. 0. 0.],true overloads,[ 0.  9. 82. 31. 58.]
+ncust,50,ncent,5,nscen,75,b,9,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,78.53,assgn,62044.00,hndl,3419.71,tot,3065463.71,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.  14.  71.   0. 148.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.50,tbdro,193.78,assgn,61086.00,hndl,3091.50,tot,4064177.50,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.  20. 112.  22.  80.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.52,tbdro,285.64,assgn,61461.00,hndl,3290.02,tot,3064751.02,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.   0.  81.  50. 105.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.42,tbdro,346.52,assgn,63519.00,hndl,3711.68,tot,3067230.68,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.  18.  63.   0. 180.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.44,tbdro,442.91,assgn,62118.00,hndl,2938.12,tot,4065056.12,overloads,[0. 0. 0. 0. 0.],true overloads,[  0.   9. 157.  34.  58.]
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.48,tbdro,84.39,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.52,tbdro,208.09,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.50,tbdro,280.55,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.45,tbdro,364.98,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,463.75,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,1,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.59,tbdro,143.64,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.58,tbdro,286.12,assgn,54215.00,hndl,2042.67,tot,1056257.67,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.61,tbdro,412.86,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.55,tbdro,534.28,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.61,tbdro,670.20,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,2,kappa,2,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.62,tbdro,189.16,assgn,54049.00,hndl,2017.41,tot,56066.41,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.62,tbdro,339.42,assgn,54215.00,hndl,2042.67,tot,1056257.67,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.62,tbdro,452.98,assgn,54073.00,hndl,2051.59,tot,56124.59,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.58,tbdro,626.81,assgn,52736.00,hndl,2032.92,tot,1054768.92,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.67,tbdro,777.52,assgn,54289.00,hndl,2081.46,tot,1056370.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 2.]
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,0.5,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.47,tbdro,88.88,assgn,53421.00,hndl,2026.06,tot,2055447.06,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 6. 3. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.53,tbdro,208.78,assgn,53608.00,hndl,2058.45,tot,1055666.45,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 6. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.53,tbdro,283.75,assgn,53584.00,hndl,2065.96,tot,1055649.96,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 5. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.53,tbdro,495.22,assgn,52511.00,hndl,2049.46,tot,1054560.46,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 9. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.56,tbdro,618.16,assgn,53214.00,hndl,2099.98,tot,3055313.98,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 7. 3. 0. 4.]
+ncust,50,ncent,5,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,1,m,100,d,25,totdispfact,1.25,maxt,1200--
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.48,tbdro,152.44,assgn,53742.00,hndl,2009.00,tot,1055751.00,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 3. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.52,tbdro,274.23,assgn,54115.00,hndl,2048.35,tot,1056163.35,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.48,tbdro,332.33,assgn,53683.00,hndl,2052.52,tot,55735.52,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.52,tbdro,456.17,assgn,52634.00,hndl,2042.50,tot,1054676.50,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 0. 4. 0. 0.]
+BESO DRO,n,50,m,100,ns,75, status opt, tscen,1.53,tbdro,626.31,assgn,54027.00,hndl,2095.53,tot,2056122.53,overloads,[0. 0. 0. 0. 0.],true overloads,[0. 4. 0. 0. 4.]
+ncust,100,ncent,10,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,2400--
+BESO DRO,n,100,m,100,ns,75, status opt, tscen,6.06,tbdro,4422.47,assgn,66256.00,hndl,1239.23,tot,2067495.23,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0. 2. 0. 0. 0. 1.]
+BESO DRO,n,100,m,100,ns,75, status opt, tscen,6.23,tbdro,8013.88,assgn,64965.00,hndl,1251.39,tot,2066216.39,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[0. 0. 3. 0. 0. 0. 0. 0. 0. 2.]
+BESO DRO,n,100,m,100,ns,75, status opt, tscen,6.09,tbdro,9676.72,assgn,64937.00,hndl,1239.07,tot,2066176.07,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[0. 0. 1. 0. 0. 2. 0. 0. 0. 0.]
+BESO DRO,n,100,m,100,ns,75, status opt, tscen,5.97,tbdro,11990.09,assgn,65554.00,hndl,1205.79,tot,66759.79,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+BESO DRO,n,100,m,100,ns,75, status opt, tscen,6.06,tbdro,14381.95,assgn,65848.00,hndl,1232.33,tot,67080.33,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ncust,150,ncent,15,nscen,75,b,0,gamma,0.5,mu,0.5,kappa,2,m,100,d,25,totdispfact,1.25,maxt,2400--
+BESO DRO,n,150,m,100,ns,75, status heu, tscen,13.23,tbdro,8005.66,assgn,133868.00,hndl,2025.50,tot,5135893.50,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[  0.   0.   0.   0.   0.   0.   0.   0.   0. 191. 190.  37.   0. 142.  48.]
+BESO DRO,n,150,m,100,ns,75, status heu, tscen,13.75,tbdro,16214.16,assgn,184869.00,hndl,1568.61,tot,7186437.61,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[ 9. 52.  0. 78.  0.  0.  0.  0.  0. 25.  0. 86. 33.  0. 40.]
+BESO DRO,n,150,m,100,ns,75, status heu, tscen,13.45,tbdro,24183.22,assgn,165615.00,hndl,1440.30,tot,7167055.30,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[ 0.  3.  0. 14.  0.  0.  0.  0.  0.  7.  0.  5.  8. 18. 11.]
+BESO DRO,n,150,m,100,ns,75, status heu, tscen,13.72,tbdro,32657.38,assgn,137417.00,hndl,1591.75,tot,5139008.75,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[  0. 141.   0.  76.   0.   0.   0.   0.   0. 128.   0.   0.   0.  63.  34.]
+BESO DRO,n,150,m,100,ns,75, status heu, tscen,13.58,tbdro,40675.97,assgn,240956.00,hndl,2181.17,tot,4243137.17,overloads,[0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.],true overloads,[125.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.  96.  59. 168.]
