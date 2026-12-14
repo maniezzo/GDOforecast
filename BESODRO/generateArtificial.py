@@ -61,8 +61,11 @@ def go_artificial(numCustomers,numCenters,numscen,totdispfact,seed,gamma=1,mu=1,
          score = np.log(kappa) * z
          weights = np.exp(score - score.max())
          weights /= weights.sum()
-
-         idx = rng.choice(numscen, size=numscen, replace=True, p=weights)
+         
+         # samples in forecast order
+         order = np.argsort(forecasts)
+         idx = order[rng.choice(numscen, size=numscen, replace=True, p=weights[order])]
+         #idx = rng.choice(numscen, size=numscen, replace=True, p=weights)
          fcast[j] = forecasts[idx]
          boots[j] = boots[j][:, idx]  # keep trajectories aligned with forecasts
 

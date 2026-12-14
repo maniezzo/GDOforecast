@@ -24,7 +24,7 @@ def extract_line_variable(results, variable):
     if key not in results:
         raise KeyError(f"Variable '{variable}' not found in result line")
 
-    raw = results[key].strip()
+    raw = str(results[key]).strip()
     if raw.startswith("[") and raw.endswith("]"):
         arr = parse_array(raw)
         return float(np.sum(np.abs(arr) >= 0.001))
@@ -39,10 +39,18 @@ def parse_param_key(val_str):
         return (1, 0.0, s)
 
 
+def parse_result(line, previous_tbdro):
+    r = parse_pairs(line)
+    cumulative_tbdro = float(r["tbdro"])
+    r["tbdro"] = cumulative_tbdro - previous_tbdro
+    return r, cumulative_tbdro
+
+
 def process_file(filename):
     results = []
-    current_params = None
-    block = []
+    groups = defaultdict(list)
+    configurations = {}
+    current_key = None
     numeric_fields = ["tscen", "tbdro", "assgn", "hndl", "tot"]
     std_fields = ["tbdro", "tot"]
 
@@ -67,6 +75,7 @@ def process_file(filename):
 
         # Count optimal solutions
         row["n_opt"] = sum(r["status"] == "opt" for r in block)
+        row["n_tests"] = len(block)
         results.append(row)
         print(row)
 
@@ -77,27 +86,18 @@ def process_file(filename):
             if not line:
                 continue
             if line.startswith("ncust"):
-                # Process previous block
-                if current_params is not None:
-                    process_block(current_params, block)
+                previous_tbdro = 0.0
+                params = parse_pairs(line.rstrip("-"))
+                current_key = tuple(sorted(params.items()))
+                configurations.setdefault(current_key, params)
 
-                # New parameter line
-                current_params = parse_pairs(line.rstrip("-"))
-                block = []
-
-            elif line.startswith("BESO DRO"):
-                r = parse_pairs(line)
-
-                # The status field contains "status opt" rather than "status,opt"
-                status = re.search(r"status\s+(opt|heu)", line)
-                r["status"] = status.group(1) if status else ""
+            elif line.startswith("BESO DRO") and current_key is not None:
+                r, previous_tbdro = parse_result(line, previous_tbdro)
                 r["status"] = line.split(",")[7].strip().split()[-1]
+                groups[current_key].append(r)
 
-                block.append(r)
-
-        # Process last block
-        if current_params is not None:
-            process_block(current_params, block)
+    for key, block in groups.items():
+        process_block(configurations[key], block)
 
     return pd.DataFrame(results)
 
@@ -117,6 +117,7 @@ def plot_blocks(filename, parameter, variable, block_indices):
             # Parameter line: beginning of a new block
             if line.startswith("ncust"):
                 block_idx += 1
+                previous_tbdro = 0.0
                 if block_idx in selected:
                     params = parse_pairs(line.rstrip("-"))
                     if parameter not in params:
@@ -128,7 +129,7 @@ def plot_blocks(filename, parameter, variable, block_indices):
             # Result line
             elif line.startswith("BESO DRO"):
                 if current_key is not None:
-                    results = parse_pairs(line)
+                    results, previous_tbdro = parse_result(line, previous_tbdro)
                     data[current_key].append(extract_line_variable(results, variable))
 
     if not data:

@@ -26,40 +26,47 @@ def read_TPdata(numscen):
       req.append( np.array(_req))
    return cost, cap, np.array(req)
 
-def compute_transport(numscen):
-   #if(os.path.exists(f"transpCosts{numscen}.csv")):
-   #   gs = np.loadtxt(f"transpCosts{numscen}.csv", delimiter=",")
-   #   reqGlob = np.loadtxt(f"../boostset/req{numscen}.csv", delimiter=",")
-   #   return reqGlob,gs
-
+def compute_transport(numscen, dummy_unit_cost=None):
+   """
+   Return scenario requests and costs, including any dummy-depot penalty.
+   dummy_unit_cost: a common charge per unit of aggregate shortfall.
+   By default it is ten times the largest absolute real arc cost (at least 10).
+   Real depots have first priority for any nonnegative penalty.
+   """
    cost, cap, reqGlob = read_TPdata(numscen)
+   if dummy_unit_cost is None:
+      dummy_unit_cost = 10.0 * max(1.0, np.abs(cost).max())
+   if not np.isscalar(dummy_unit_cost) or not np.isfinite(dummy_unit_cost) or dummy_unit_cost < 0:
+      raise ValueError("dummy_unit_cost must be a finite nonnegative scalar")
+
    np.savetxt(f"../boostset/req{numscen}.csv", reqGlob, delimiter=",", fmt="%.0f")
 
    # vettore dei costi di trasporto per ogni scenario
    gs = []
 
    for s in range(numscen):
-      """Min-cost transportation: servers (rows) with capacity cap,
-      clients (columns) with request req as row in reqGlob. Returns flow matrix and total cost."""
-      # cost, cap, req = map(np.asarray, (cost, cap, req))
       req = reqGlob[s]
-      m, n = cost.shape
-      if cap.sum() < req.sum():
-         raise ValueError("infeasible: total capacity < total requests")
+      shortfall = max(0.0, req.sum() - cap.sum())
+      scenario_cap = cap
+      scenario_cost = cost
+      if shortfall > 0:
+         scenario_cap = np.append(cap, shortfall)
+         # Il flusso dummy è fissato dal deficit: il suo costo è una costante.
+         scenario_cost = np.vstack((cost, np.zeros(cost.shape[1])))
+      m, n = scenario_cost.shape
 
       ones_n = csr_matrix(np.ones((1, n)))
       ones_m = csr_matrix(np.ones((1, m)))
       A_ub = kron(eye(m), ones_n)  # each server: sum_j x_ij <= cap_i
       A_eq = kron(ones_m, eye(n))  # each client: sum_i x_ij == req_j
 
-      res = linprog(cost.ravel(), A_ub=A_ub, b_ub=cap, A_eq=A_eq, b_eq=req,
+      res = linprog(scenario_cost.ravel(), A_ub=A_ub, b_ub=scenario_cap, A_eq=A_eq, b_eq=req,
                     bounds=(0, None), method="highs")
-      # di interesse flussi: res.x.reshape(m, n), costo: res.fun
       if not res.success:
          raise RuntimeError(res.message)
-      gs.append(res.fun)
+      gs.append(res.fun + dummy_unit_cost * shortfall)
    # salva costi e richieste su file csv
-   with open(f"transpCosts{numscen}.csv", "w") as f:
-      f.write(",".join(str(g) for g in gs))
+   #with open(f"transpCosts{numscen}.csv", "w") as f:
+   #   f.write(",".join(str(g) for g in gs))
    return reqGlob,np.array(gs)
 
