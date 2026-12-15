@@ -1,9 +1,8 @@
-import re  # regular expression, I could do without
+from collections import defaultdict
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-from collections import defaultdict
-
+import itertools
 
 # Extract comma-separated key/value pairs
 def parse_pairs(line):
@@ -13,11 +12,9 @@ def parse_pairs(line):
         for i in range(0, len(fields) - 1, 2)
     }
 
-
 # Convert '[0. 1. 0.]' into a numpy array.
 def parse_array(s):
     return np.fromstring(s.strip("[]"), sep=" ")
-
 
 def extract_line_variable(results, variable):
     key = variable if variable in results else variable.replace("_", " ")
@@ -31,7 +28,9 @@ def extract_line_variable(results, variable):
     return float(raw)
 
 
-def parse_param_key(val_str):
+
+def parse_param_key_typed(val_str):
+    """Parse parameter value into a comparable typed key."""
     s = val_str.strip()
     try:
         return (0, float(s), s)
@@ -39,74 +38,17 @@ def parse_param_key(val_str):
         return (1, 0.0, s)
 
 
-def parse_result(line, previous_tbdro):
-    r = parse_pairs(line)
-    cumulative_tbdro = float(r["tbdro"])
-    r["tbdro"] = cumulative_tbdro - previous_tbdro
-    return r, cumulative_tbdro
-
-
-def process_file(filename):
-    results = []
-    groups = defaultdict(list)
-    configurations = {}
-    current_key = None
-    numeric_fields = ["tscen", "tbdro", "assgn", "hndl", "tot"]
-    std_fields = ["tbdro", "tot"]
-
-    def process_block(params, block):
-        if not block:
-            return
-        row = params.copy()
-
-        # Average numerical fields, and compute sample std for tbdro and tot
-        for field in numeric_fields:
-            values = [float(r[field]) for r in block]
-            row[field] = np.mean(values)
-            if field in std_fields:
-                row[f"{field}_std"] = np.std(values, ddof=1)
-
-        # Average per-line count of values differing from 0 by at least 0.001
-        for field in ["overloads", "true overloads"]:
-            row[field.replace(" ", "_")] = np.mean([
-                np.sum(np.abs(parse_array(r[field])) >= 0.001)
-                for r in block
-            ])
-
-        # Count optimal solutions
-        row["n_opt"] = sum(r["status"] == "opt" for r in block)
-        row["n_tests"] = len(block)
-        results.append(row)
-        print(row)
-
-    with open(filename, "r") as f:
-        for line in f:
-            line = line.strip()
-
-            if not line:
-                continue
-            if line.startswith("ncust"):
-                previous_tbdro = 0.0
-                params = parse_pairs(line.rstrip("-"))
-                current_key = tuple(sorted(params.items()))
-                configurations.setdefault(current_key, params)
-
-            elif line.startswith("BESO DRO") and current_key is not None:
-                r, previous_tbdro = parse_result(line, previous_tbdro)
-                r["status"] = line.split(",")[7].strip().split()[-1]
-                groups[current_key].append(r)
-
-    for key, block in groups.items():
-        process_block(configurations[key], block)
-
-    return pd.DataFrame(results)
-
-
-# Box plot of results for different values of a parameter over selected block indices
-def plot_blocks(filename, parameter, variable, block_indices):
-    selected = set(block_indices)
-    data = defaultdict(list)
-    current_key = None
+def read_blocks(filename):
+    """
+    Read results.csv and return a list of blocks.
+    Each block is a dict with:
+      - 'params': dict of parameter name -> string value (from header line)
+      - 'results': list of raw result lines (strings)
+      - 'block_idx': sequential index of the block as encountered
+    """
+    blocks = []
+    current_params = None
+    current_results = []
     block_idx = -1
 
     with open(filename, "r") as f:
@@ -114,59 +56,230 @@ def plot_blocks(filename, parameter, variable, block_indices):
             line = line.strip()
             if not line:
                 continue
-            # Parameter line: beginning of a new block
             if line.startswith("ncust"):
+                # Start a new block
+                if current_params is not None:
+                    blocks.append({
+                        "params": current_params,
+                        "results": current_results,
+                        "block_idx": block_idx,
+                    })
+                current_params = parse_pairs(line.rstrip("-"))
+                current_results = []
                 block_idx += 1
-                previous_tbdro = 0.0
-                if block_idx in selected:
-                    params = parse_pairs(line.rstrip("-"))
-                    if parameter not in params:
-                        raise KeyError(f"Parameter '{parameter}' not found in block {block_idx}")
-                    current_key = parse_param_key(params[parameter])
-                else:
-                    current_key = None
-
-            # Result line
             elif line.startswith("BESO DRO"):
-                if current_key is not None:
-                    results, previous_tbdro = parse_result(line, previous_tbdro)
-                    data[current_key].append(extract_line_variable(results, variable))
+                current_results.append(line)
 
-    if not data:
-        raise ValueError(f"No data found for selected blocks: {block_indices}")
+    # Append the last block
+    if current_params is not None:
+        blocks.append({
+            "params": current_params,
+            "results": current_results,
+            "block_idx": block_idx,
+        })
 
-    sorted_keys = sorted(data.keys())
-    box_data = [data[k] for k in sorted_keys]
-    labels = [k[2] if k[0] == 1 else f"{k[1]:g}" for k in sorted_keys]
+    return blocks
 
-    # Draw box plots
-    plt.figure(figsize=(9, 5))
-    plt.boxplot(
-        box_data,
-        tick_labels=labels,
-        showmeans=True
-    )
-    plt.xlabel(parameter)
-    plt.ylabel(variable)
-    plt.title(f"{variable} by {parameter}")
-    plt.grid(axis="y", alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(f"fig/{variable} by {parameter}.eps", format='eps')
-    plt.show()
+
+def block_signature(params):
+    """
+    Return a hashable signature for a block's parameters, with typed values
+    so that numeric comparisons work (e.g., 0.5 == 0.50).
+    """
+    return tuple(sorted((k, parse_param_key_typed(v)) for k, v in params.items()))
+
+
+def merge_blocks_by_params(blocks):
+    """
+    Merge blocks that have identical parameter configurations.
+    Returns a dict: signature -> {'params': params_dict, 'results': [raw lines], 'block_indices': [...]}
+    """
+    merged = {}
+    for blk in blocks:
+        sig = block_signature(blk["params"])
+        if sig not in merged:
+            merged[sig] = {
+                "params": blk["params"],
+                "results": [],
+                "block_indices": [],
+            }
+        merged[sig]["results"].extend(blk["results"])
+        merged[sig]["block_indices"].append(blk["block_idx"])
+    return merged
+
+
+def find_varying_parameters(blocks_merged):
+    """
+    Given a list of merged blocks (each with a 'params' dict), find groups of blocks
+    that differ in exactly one parameter (all other parameters identical).
+
+    Returns a list of groups. Each group is a dict:
+      - 'varying_param': name of the parameter that varies
+      - 'fixed_params': dict of the common (fixed) parameters
+      - 'entries': list of (param_value_str, block_data) sorted by param value
+    """
+    # Collect all parameter names
+    all_keys = set()
+    for blk in blocks_merged:
+        all_keys.update(blk["params"].keys())
+    all_keys = sorted(all_keys)
+
+    # For each possible varying parameter, group blocks by the remaining parameters
+    groups = []
+    for varying in all_keys:
+        fixed_groups = defaultdict(list)
+        for blk in blocks_merged:
+            p = blk["params"]
+            fixed_key = tuple(
+                (k, parse_param_key_typed(p[k]))
+                for k in all_keys
+                if k != varying
+            )
+            fixed_groups[fixed_key].append(blk)
+
+        for fixed_key, blk_list in fixed_groups.items():
+            if len(blk_list) < 2:
+                continue  # Need at least two values to compare
+            # Check that the varying parameter actually takes distinct values
+            varying_vals = set(
+                parse_param_key_typed(b["params"][varying]) for b in blk_list
+            )
+            if len(varying_vals) < 2:
+                continue
+
+            # Build sorted entries by the varying parameter value
+            entries = []
+            for b in blk_list:
+                entries.append((b["params"][varying], b))
+            entries.sort(key=lambda e: parse_param_key_typed(e[0]))
+
+            fixed_params = {k: v for k, v in blk_list[0]["params"].items() if k != varying}
+
+            groups.append({
+                "varying_param": varying,
+                "fixed_params": fixed_params,
+                "entries": entries,
+            })
+    return groups
+
+def extract_line_variable_sum(results, variable):
+    """
+    Like extract_line_variable, but for array-valued fields returns the SUM
+    of the array entries instead of the count of non-negligible entries.
+    """
+    key = variable if variable in results else variable.replace("_", " ")
+    if key not in results:
+        raise KeyError(f"Variable '{variable}' not found in result line")
+
+    raw = str(results[key]).strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        arr = parse_array(raw)
+        return float(np.sum(arr))
+    return float(raw)
+
+def extract_variable_from_raw_lines(raw_lines, variable, mode="count", normalize_by_n=False):
+    """
+    From a list of raw 'BESO DRO' lines, extract the value of 'variable'
+    for each line (handling the cumulative tbdro subtraction).
+
+    mode:
+      - "count": for array fields, count entries with |x| >= 0.001 (default)
+      - "sum":   for array fields, return the sum of the entries
+
+    normalize_by_n:
+      If True, each extracted value is divided by len(raw_lines). This makes
+      configurations with different numbers of test lines comparable, since
+      the mean of the box-plot is then the per-test average.
+    """
+    values = []
+    previous_tbdro = None
+    n = len(raw_lines)
+    for line in raw_lines:
+        results, previous_tbdro = parse_result(line, previous_tbdro)
+        if mode == "sum":
+            v = extract_line_variable_sum(results, variable)
+        else:
+            v = extract_line_variable(results, variable)
+        if normalize_by_n and n > 0:
+            v = v / n
+        values.append(v)
+    return values
+
+def parse_result(line, previous_tbdro):
+    r = parse_pairs(line)
+    cumulative_tbdro = float(r["tbdro"])
+    # If the cumulative value went backwards (or there is no previous value),
+    # treat this line as the start of a fresh cumulative series.
+    if previous_tbdro is None or cumulative_tbdro < previous_tbdro:
+        effective_previous = 0.0
+    else:
+        effective_previous = previous_tbdro
+    r["tbdro"] = cumulative_tbdro - effective_previous
+    return r, cumulative_tbdro
+
+def group_label(group):
+    """Human-readable label for a group (the fixed params)."""
+    items = sorted(group["fixed_params"].items())
+    return ", ".join(f"{k}={v}" for k, v in items)
+
+def plot_varying_groups(filename, variables=("tbdro", "assgn", "true_overloads", "tot_overloads")):
+    """
+    Autonomously identify groups of blocks differing in exactly one parameter
+    and plot box-plots for the given variables.
+    """
+    blocks = read_blocks(filename)
+    merged = merge_blocks_by_params(blocks)
+    merged_list = list(merged.values())
+
+    groups = find_varying_parameters(merged_list)
+
+    if not groups:
+        print("No parameter groups with exactly one varying parameter found.")
+        return
+
+    # Map each plotted variable to (source field, extraction mode, normalize_by_n)
+    variable_spec = {
+        "tbdro":          ("tbdro",          "count", False),
+        "assgn":          ("assgn",          "count", False),
+        "true_overloads": ("true overloads", "count", False),
+        "tot_overloads":  ("true overloads", "sum",   True),
+    }
+
+    for group in groups:
+        varying = group["varying_param"]
+        entries = group["entries"]
+        labels = [val for val, _ in entries]
+        fixed_str = group_label(group)
+
+        for variable in variables:
+            if variable not in variable_spec:
+                raise KeyError(f"No spec for variable '{variable}'")
+            source_field, mode, normalize = variable_spec[variable]
+
+            data = []
+            for val, blk in entries:
+                vals = extract_variable_from_raw_lines(
+                    blk["results"], source_field,
+                    mode=mode, normalize_by_n=normalize,
+                )
+                data.append(vals)
+
+            plt.figure(figsize=(9, 5))
+            plt.boxplot(data, tick_labels=labels, showmeans=True)
+            plt.xlabel(varying)
+            plt.ylabel(variable)
+            #plt.title(f"{variable} by {varying}\n(fixed: {fixed_str})", fontsize=9)
+            plt.title(f"{variable} by {varying}", fontsize=12)
+            plt.grid(axis="y", alpha=0.3)
+            plt.tight_layout()
+            plt.savefig(
+                f"fig/{variable} by {varying}.eps",
+                format="eps",
+            )
+            plt.close()
 
 if __name__ == "__main__":
     np.set_printoptions(precision=2, suppress=True)
     pd.options.display.float_format = "{:.2f}".format
     filename = "../results.csv"
-    df = process_file(filename)
-    df.to_csv("averages.csv", index=False, float_format="%.2f")
-    plot_blocks(filename, "ncust", "true_overloads", [0, 19, 20])
-    plot_blocks(filename, "b", "true_overloads", [1, 11, 12, 13])
-    plot_blocks(filename, "gamma", "tbdro", [3, 4, 5])
-    plot_blocks(filename, "mu", "tbdro", [14, 15, 16])
-    plot_blocks(filename, "kappa", "true_overloads", [17, 18, 1])
-    plot_blocks(filename, "m", "tbdro", [6, 1, 7])
-    plot_blocks(filename, "d", "tbdro", [8, 1, 9])
-    plot_blocks(filename, "totdispfact", "assgn", [0, 1, 2])
-    plot_blocks(filename, "totdispfact", "assgn", [0, 1, 2])
-    print("fine")
+    plot_varying_groups(filename)
