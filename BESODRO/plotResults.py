@@ -265,7 +265,7 @@ def plot_varying_groups(filename, variables=("tbdro", "assgn", "true_overloads",
                 data.append(vals)
 
             plt.figure(figsize=(9, 5))
-            plt.boxplot(data, tick_labels=labels, showmeans=True)
+            plt.boxplot(data, tick_labels=labels, showmeans=True, medianprops={"linewidth": 3})
             plt.xlabel(varying)
             plt.ylabel(variable)
             #plt.title(f"{variable} by {varying}\n(fixed: {fixed_str})", fontsize=9)
