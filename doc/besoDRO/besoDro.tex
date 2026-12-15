@@ -129,50 +129,13 @@ We introduce the Bootstrap Enhanced Scenario Optimization (BESO) framework, a no
 
 \section{Introduction} \label{Sec:intro}
 
-% Replacement for Section 1. Citation keys as in section2.bib.
-% Adapt the \ref labels to those of the paper.
-\section{Introduction}\label{sec:introduction}
+Many decisions must be taken before the parameters that determine their cost are known. Stochastic programming and distributionally robust optimization (DRO) address this setting by optimizing against, respectively, a probability distribution of those parameters or a set of such distributions. Both take as given something that in practice has to be constructed from data. The construction is particularly delicate when each uncertain parameter is observed only through a short time series affected by trend, seasonality or structural change. Parametric assumptions are then difficult to justify, and past observations cannot be treated as independent draws from the distribution that will govern the decision period. This raises the question that we address: how should scenarios, their probabilities and a protection against distributional error be obtained from data of this kind?
 
-Many decisions must be taken before the parameters that determine their cost are
-known. Stochastic programming and distributionally robust optimization (DRO)
-address this setting by optimizing against, respectively, a probability
-distribution of those parameters or a set of such distributions. Both take as
-given something that in practice has to be constructed from data. The
-construction is particularly delicate when each uncertain parameter is observed
-only through a short time series affected by trend, seasonality or structural
-change. Parametric assumptions are then difficult to justify, and past
-observations cannot be treated as independent draws from the distribution that
-will govern the decision period. This raises the question that we address: how
-should scenarios, their probabilities and a protection against distributional
-error be obtained from data of this kind?
+We propose \emph{Bootstrap Enhanced Scenario Optimization} (BESO), a general framework that leads from a collection of time series to a scenario-based stochastic or distributionally robust model. For each series, the maximum entropy bootstrap \citep{Vinod2006} generates replicates that retain the rank ordering of the observations; a forecasting model is fitted to each replicate, and the resulting forecasts define the scenarios. The framework prescribes neither the forecasting model nor the structure of the optimization problem. It requires that scenario costs can be evaluated and that a problem-dependent cost score, such as the value of a relaxation or of a heuristic solution, can be computed before optimization.
 
-We propose \emph{Bootstrap Enhanced Scenario Optimization} (BESO), a general
-framework that leads from a collection of time series to a scenario-based
-stochastic or distributionally robust model. For each series, the maximum
-entropy bootstrap \citep{Vinod2006} generates replicates that retain the rank
-ordering of the observations; a forecasting model is fitted to each replicate,
-and the resulting forecasts define the scenarios. The framework prescribes
-neither the forecasting model nor the structure of the optimization problem. It
-requires that scenario costs can be evaluated and that a problem-dependent cost
-score, such as the value of a relaxation or of a heuristic solution, can be
-computed before optimization.
+Prediction and prescription are coupled in both directions, without iteration. The forecasts define the scenarios of the optimization model, while the data of that model shape the probabilities assigned to them. Neither the replicates nor the forecasting model is revised in the light of the optimization results. The coupling acts through two exponential tilts. The first, governed by a parameter $\kappa$, changes which forecasts of each series enter the scenario pool. The second reweights the resulting joint scenarios according to features of the scenarios themselves and to the cost score.
 
-Prediction and prescription are coupled in both directions, without iteration.
-The forecasts define the scenarios of the optimization model, while the data of
-that model shape the probabilities assigned to them. Neither the replicates nor
-the forecasting model is revised in the light of the optimization results. The
-coupling acts through two exponential tilts. The first, governed by a parameter
-$\kappa$, changes which forecasts of each series enter the scenario pool. The
-second reweights the resulting joint scenarios according to features of the
-scenarios themselves and to the cost score.
-
-The weighted pool supports two models. BESO-SAA minimizes the expected cost
-under the tilted distribution. BESO-DRO minimizes the worst-case expected cost
-over the convex hull of $m$ distributions, each obtained by resampling $d$
-scenarios from that distribution. The ambiguity set is thus generated by the
-data and the resampling scheme, without choosing a metric or a moment
-description, and BESO-DRO requires only one additional variable and $m$
-additional constraints with respect to BESO-SAA.
+The weighted pool supports two models. BESO-SAA minimizes the expected cost under the tilted distribution. BESO-DRO minimizes the worst-case expected cost over the convex hull of $m$ distributions, each obtained by resampling $d$ scenarios from that distribution. The ambiguity set is thus generated by the data and the resampling scheme, without choosing a metric or a moment description, and BESO-DRO requires only one additional variable and $m$ additional constraints with respect to BESO-SAA.
 
 Our contributions are the following.
 \begin{enumerate}
@@ -213,11 +176,7 @@ reports the computational results, and Section~\ref{sec:conclusions} concludes.
 % Replacement for Section 2. Keys refer to section2.bib (natbib, author-year).
 \section{Literature review}\label{sec:literature}
 
-A scenario-based model of decision making under uncertainty embodies three
-choices: how scenarios are generated from data, what probability each of them
-receives, and how the decision is protected against errors in the resulting
-distribution. We organize the review around these choices and then turn to the
-application.
+A scenario-based model of decision making under uncertainty embodies three choices: how scenarios are generated from data, what probability each of them receives, and how the decision is protected against errors in the resulting distribution. We organize the review around these choices and then turn to the application.
 
 \subsection{Generating scenarios from data}\label{sec:lit-generation}
 
@@ -640,14 +599,14 @@ As future store requests can only be forecast, we move to the stochastic setting
 The deterministic baseline version of Section \ref{Sec:BESOtheory} can be defined as SAP evaluated at point forecasts $req_j = \widehat \rho_j,\: j\in J$ obtained by bagging bootstrap forecasts (or by any other suitable forecasting method). Notice that forecasts can structurally take only non-negative values, and that forecasted values are rounded up to the next integer.
 
 \paragraph{Entropy tilting}
-Formulation SAP with forecasted requests was used as a baseline for comparison. Moving to BESO models requires the design of a suitable entropy tilting element, specific for problem SAP. This corresponds to specifying feature $g_s$ in a preprocessing step with respect to optimization. We implemented this by solving, for each demand scenario \(\rho_s\), a simplified transportation problem as a transportation-based exposure proxy:
+Formulation SAP with forecasted requests was used as a baseline for comparison. Moving to BESO models requires the design of a suitable entropy tilting element, specific for problem SAP. This corresponds to specifying features $f_s$ and $g_s$ in a preprocessing step. The data-specific $f_s$ values were set to the standardized total demands of each scenario, while $g_s$ had to be computed with respect to optimization. We implemented this by solving, for each demand scenario \(\rho_s\), a simplified transportation problem as a transportation-based exposure proxy:
 
 $$ g_s= \min_{\phi_s}\left\{ c^\top \phi_s: \phi_s\in\mathcal T(\rho_s) \right\}, $$
 
 \noindent where $\mathcal T(\rho_s)$ accounts for demand and capacity constraints, and standardized the optimal values to prevent larger values from dominating, obtaining standardized values $\widetilde g_s$, and used them as the cost-exposure score in the entropy tilting formula \ref{eq:pOAformula}.
 
 In the transportation problem case, no storage cost is accounted and feasibility is guaranteed (see Sec. \ref{Sec:testcase}), capacities are the same as in SAP, demands are scenario demands $\rho_j^s$, while transportation cost coefficients are obtained by dividing the SAP $c_{ij}$ by the request of the corresponding customer. This makes the transportation problem a relaxation of the scenario’s assignment problem yielding a lower bound on the optimal assignment cost of serving scenario $s$. This captures network structure: origins, destinations, transport costs, capacities, and demand geography while keeping the computational cost acceptably low. The computational pipeline becomes:
-$$ \text{MEB scenario }\rho_s \rightarrow \text{transportation LP} \rightarrow g_s \rightarrow p_s^{\mathrm{OA}} \rightarrow \text{SAA / DRO models}. $$
+$$ \text{MEB scenario }\rho_s \rightarrow \text{transportation LP} \rightarrow (f_s,g_s) \rightarrow p_s^{\mathrm{OA}} \rightarrow \text{SAA / DRO models}. $$
 
 
 \paragraph{BESO-SAA}
@@ -745,7 +704,7 @@ Notice that this formulation requires the amounts represented by variables $q$ t
 			$\tau^s$  & $\rho^s$ \\
 			$h(x)$    & $\sum c_{ij} x_{ij}$\\
 			$R(x, \rho^s)$ & min $\sum h_i q_{ij}^s + M \sum \epsilon_{js}$ \\
-			$f_s$     & not used ($\mu$ = 0) \\
+			$f_s$     & scenario total request \\
 			$g_s$     & transportation LP value\\
 			\hline
 	\end{tabular} } 
@@ -884,10 +843,7 @@ Given these input data, we ran experiments first to assess the effectiveness of 
 
 All reported tests were run on the same machine as in subsection \ref{Subsec:predtest}, all control paramaters were identified by the Optuna package \citep{optuna19}.
 
-\subsubsection*{Test case solution}
-
-You could report something like cost, unmet demand, leased capacity, and out-of-sample feasibility for all three. 
-
+\subsubsection{Test case solution}
 
 Table \ref{table:compETS} presents a comparison of solutions in the first two columns when no rental cost was added for the use of leased floor space and in the last two columns when the rental cost was included in the objective function. As expected, given that the constraints were less restrictive, the ETS solution is less expensive in both cases. However, in both cases, the solution was infeasible as it did not provide all the goods requested by one of the retailers. This result was obtained in a single instance; therefore, it may not have happened. However, it is significant that, even in the first instance in which we tested our model, its robustness proved important in dealing with a limit case.
 
@@ -957,7 +913,26 @@ The wider distribution has an impact on the proposed allocation. We had empirica
 	\label{fig:compDistr75}
 \end{figure*}
 
-\subsubsection*{Increasing boostset size}
+\subsubsection{Artificial instances} \label{Subsub:ArtificialInstances}
+
+The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. 
+
+Specifically, we generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the test case. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The computing formula, assuming they are sorted by increasing distances, is:
+
+$
+c_j=
+\begin{cases}
+	\left\lfloor \dfrac{T\,j^{w}}{S}\right\rfloor, & j=1,\dots,n-1,\\[1.2ex]
+	T-\displaystyle\sum_{r=1}^{n-1}\left\lfloor \dfrac{T\,r^{w}}{S}\right\rfloor, & j=n
+\end{cases}
+$
+
+with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters.
+
+We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}.
+
+
+\paragraph{Increasing boostset size}
 
 The size of the boostset helps to stabilize the results during forecasting, as introduced in subsection \ref{Subsec:predictive}, but it also has a deep impact on the optimization. In fact, the number of variables and constraints in the DE formulation do not depend on the size of the boostset, larger boostsets are more likely to contain unusual values or combinations thereof. This makes the constraints in equation (\ref{DErequest}) progressively harder to satisfy, which increases the cost and may render the instance infeasible.
 To ascertain this, we conducted experiments using 75, 125 and 175 series boostsets, with a time limit of 600 seconds on the optimization process. Figure \ref{fig:bsize} shows a boxplot diagram depicting the distribution of the optimized cost over a number of tests equal to 1/5 of the number of series in the boostset, i.e., 15, 25, 35, respectively.
@@ -1000,7 +975,7 @@ The number \(K\) controls how thoroughly you explore the space of plausible dist
 Computationally, this need not create \(K L\) separate recourse models. You retain only the 125 original scenario-specific recourse blocks \(Q(x,\rho^s)\); the \(K\) distributions merely give you \(K\) different vectors of coefficients \(w_{ks}\) and hence \(K\) epigraph constraints.
 
 
-\subsubsection*{Increasing number of splittable stores}
+\paragraph{Increasing number of splittable stores}
 
 A defining feature of the problem we face is the possibility of accepting split service for some stores. This is unusual for allocation problems and results from the requirement to perform specific what-if analyses on the results. The number of stores allowed to split, and which ones they are, is given in input. In the actual case, the service to a store, if splittable, could be split between at most two DCs, and the quantities delivered had to be integers, as specified in all formulations.
 
@@ -1015,7 +990,7 @@ The stores to be split are chosen from the most requesting stores. We ran a seri
 
 Allowing a service to be split for a store is a partial relaxation of the corresponding assignment constraint, so the expected optimal cost is lower. This can indeed be seen in figure \ref{fig:bmult}, where the more stores that are permitted to split, the lower all distribution moments become. However, the marginal decrease becomes smaller as the number of stores who can split increases, since splitting a small store may result in only a small contribution, if any.
 
-\subsubsection*{Impact of different inventory cost assumptions}
+\paragraph{Impact of different inventory cost assumptions}
 
 A further set of tests was conducted to determine the impact of inventory costs $h_i$, $i \in I$ on the search process. Recall that in the original case study, one of the objectives was to determine how much space should be rented in the only DC not owned by the company, where storage space needs to be leased. The data of the case study proposed in \citet{MZ23} did not report storage costs. Here, we consider storage costs that are inversely proportional to the average distance of the DC from the stores. We consider three settings, one with no storage costs, one where only the most distant DC incurs costs, and one where all DCs need to lease space. Costs are proportional to the quantities stored and are therefore influenced by the allocation policy.
 
@@ -1159,19 +1134,8 @@ All tables show significantly consistent results across all boost set sizes.
 
 \section{Appendix B: Artificial instances and parameter sensitivity} \label{app:artificial}
 
-All analyses reported in sections \ref{Subsec:predictive} and \ref{Subsec:prescriptive} refer to the case study at the heart of this paper, but the interest of the method is not limited to this particular case study as it can be effective on any instance of this 2-echelon supply chain problem. To test the generality of the results, we generated a benchmark set with varying dimensions and coefficients. The study is of interest both for the analysis of sensitivity to control parameter values, and for assessing the computational complexity of the split-allocation problem as a  combinatorial optimization problem.
+The interest of the BESO method is not limited to the particular case study as it can be effective on any instance of this supply chain problem. To test the generality of the results, we generated a benchmark set with varying dimensions and coefficients as described in subsection \ref{Subsub:ArtificialInstances}. The study is of interest both for the analysis of sensitivity to control parameter values, and for assessing the computational complexity of the split-allocation problem as a combinatorial optimization problem.
 
-We generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the test case. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The computing formula, assuming ,they are sorted by increasing distances, is:
-
-$
-c_j=
-\begin{cases}
-	\left\lfloor \dfrac{T\,j^{w}}{S}\right\rfloor, & j=1,\dots,n-1,\\[1.2ex]
-	T-\displaystyle\sum_{r=1}^{n-1}\left\lfloor \dfrac{T\,r^{w}}{S}\right\rfloor, & j=n
-\end{cases}
-$
-
-with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters.
 
 Results are reported in table \ref{tab:results}, whose columns show:
 \begin{itemize}

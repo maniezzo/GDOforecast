@@ -154,7 +154,6 @@ def plot_blocks(filename, parameter, variable, block_indices):
     plt.savefig(f"fig/{variable} by {parameter}.eps", format='eps')
     plt.show()
 
-
 if __name__ == "__main__":
     np.set_printoptions(precision=2, suppress=True)
     pd.options.display.float_format = "{:.2f}".format
@@ -168,5 +167,6 @@ if __name__ == "__main__":
     plot_blocks(filename, "kappa", "true_overloads", [17, 18, 1])
     plot_blocks(filename, "m", "tbdro", [6, 1, 7])
     plot_blocks(filename, "d", "tbdro", [8, 1, 9])
+    plot_blocks(filename, "totdispfact", "assgn", [0, 1, 2])
     plot_blocks(filename, "totdispfact", "assgn", [0, 1, 2])
     print("fine")
