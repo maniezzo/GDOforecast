@@ -849,7 +849,7 @@ All reported tests were run on the same machine as in subsection \ref{Subsec:pre
 
 \subsubsection{Test case solution}
 
-Table \ref{table:compETS} presents a comparison of solutions in the first two columns when no rental cost was added for the use of leased floor space and in the last two columns when the rental cost was included in the objective function. As expected, given that the constraints were less restrictive, the ETS solution is less expensive in both cases. However, in both cases, the solution was infeasible as it did not provide all the goods requested by one of the retailers. This result was obtained in a single instance; therefore, it may not have happened. However, it is significant that, even in the first instance in which we tested our model, its robustness proved important in dealing with a limit case.
+Table \ref{table:compETS} presents a comparison of solutions obtained by different models on the use case instance. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and an SAA working on scenarios obtained from the ETS forecasts as describes at the beginning of the section; the last two columns compares two DRO approaches, BESO-DRO and WEK.
 
 \begingroup
 \renewcommand{\arraystretch}{0.8}
@@ -874,7 +874,6 @@ Table \ref{table:compETS} presents a comparison of solutions in the first two co
 
 BESO SAA has always the same number of non zeros and BESO DRO different numbers Because BESO-SAA has no resampling step: every run uses the same fixed scenarios and the same constraints. A different random seed therefore doesn’t change its constraint matrix or nonzero count.
 In BESO-DRO, the seed changes the sampled distributions and which scenario terms appear in each worst-case constraint. That changes the nonzero count, while the number of rows and columns stays fixed.
-
 
 Table \ref{table:resETS} details the proposed usage of the  DCs in the different cases. It appears that DC 2, the biggest owned one, is the overloaded one in both cases, even though by small amounts. 
 

@@ -26,6 +26,6 @@
   "commentG": "risk-avertness del decisore",
   "maxt": 900,
   "commentT": "max solver CPU time, in seconds",
-  "isUseCase": false,
+  "isUseCase": true,
   "commentU": "true caso d'uso, false istanze artificiali"
 }
