@@ -565,7 +565,7 @@ We conclude the presentation by summarizing the three decision models we can der
 \section{BESO for 2-echelon optimization} \label{Sec:BESO2ech}
 
 The theoretical framework presented in Section \ref{Sec:BESOtheory} has been specified for the 2-echelon SAP problem described in Section \ref{Sec:testcase}.
-The predictive module produces bootstrapped trajectories and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and assignment restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC assignments while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double assignments considered in our test case. The formulation is as follows.
+The predictive module produces bootstrapped trajectories and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and allocation restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC allocations while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double allocations considered in our test case. The formulation is as follows.
 
 \begin{align}
 	&(SAP) & z_{SAP} = \textbf{min } & \sum_{i \in I} \sum_{j \in J} ( c_{ij}x_{ij} + h_i q_{ij} ) \label{ALLobj}\\
@@ -605,7 +605,7 @@ $$ g_s= \min_{\phi_s}\left\{ c^\top \phi_s: \phi_s\in\mathcal T(\rho_s) \right\}
 
 \noindent where $\mathcal T(\rho_s)$ accounts for demand and capacity constraints, and standardized the optimal values to prevent larger values from dominating, obtaining standardized values $\widetilde g_s$, and used them as the cost-exposure score in the entropy tilting formula \ref{eq:pOAformula}.
 
-In the transportation problem case, no storage cost is accounted and feasibility is guaranteed (see Sec. \ref{Sec:testcase}), capacities are the same as in SAP, demands are scenario demands $\rho_j^s$, while transportation cost coefficients are obtained by dividing the SAP $c_{ij}$ by the request of the corresponding customer. This makes the transportation problem a relaxation of the scenario’s assignment problem yielding a lower bound on the optimal assignment cost of serving scenario $s$. This captures network structure: origins, destinations, transport costs, capacities, and demand geography while keeping the computational cost acceptably low. The computational pipeline becomes:
+In the transportation problem case, no storage cost is accounted and feasibility is guaranteed (see Sec. \ref{Sec:testcase}), capacities are the same as in SAP, demands are scenario demands $\rho_j^s$, while transportation cost coefficients are obtained by dividing the SAP $c_{ij}$ by the request of the corresponding customer. This makes the transportation problem a relaxation of the scenario’s allocation problem yielding a lower bound on the optimal allocation cost of serving scenario $s$. This captures network structure: origins, destinations, transport costs, capacities, and demand geography while keeping the computational cost acceptably low. The computational pipeline becomes:
 $$ \text{MEB scenario }\rho_s \rightarrow \text{transportation LP} \rightarrow (f_s,g_s) \rightarrow p_s^{\mathrm{OA}} \rightarrow \text{SAA / DRO models}. $$
 
 
@@ -721,15 +721,15 @@ This section reports on the results of validating the predictive and prescriptiv
 
 The reliability of the forecasts of the demand time series need to be assessed before evaluating its downstream decision performance.
 
-The objective of the predictive module is to forecast demand for each store, asking for a forecast three months ahead.
-The available data consists of a adjusted for stationarity prewhitened time series for each of the 52 stores. Each series contains 45 values corresponding to four years of monthly data on relevant requests for each store, missing the last three months. The values for the subsequent three months are available for testing only, and are to be forecast.
+The objective of the predictive module is to forecast demand for each store, asking for a point forecast three months ahead.
+The available data in our use case consists of prewhitened time series for each of the 52 stores. Each series contains 45 values corresponding to four years of monthly data on relevant requests for each store, missing the last three months. The values for the subsequent three months are available for testing only, and are to be forecast.
 
-    The core approach set out in this paper is based on the bootstrap method of Section \ref{Sec:BESOtheory}. The untilted results obtained using this method were validated against those obtained using several alternative forecasting algorithms: autoregressive, SARIMAX, Holt-Winters, MLP, RNN (LSTM), SVM, Random Forest and Gradient Boosting (XGBoost). The relevant hyperparameters were determined by means of the Optuna package (\citep{optuna19}).
+    The core approach set out in this paper is based on the bootstrap method of Section \ref{Sec:BESOtheory}. The untilted results obtained using this method were validated against those obtained using several alternative forecasting algorithms: autoregressive, SARIMAX, Holt-Winters, MLP, RNN (LSTM), SVM, Random Forest and Gradient Boosting (XGBoost). The relevant hyperparameters were determined by means of the Optuna package \citep{optuna19}.
 
 We tested bootstrap forecasting with the following settings: 
-1) bootstrap sets containing 75, 125 and 175 series; 
-2) bootstrap sets generated by an AR(5) model (from python's \textit{statsmodels} v.0.15.0), where parameters are estimated using Yule-Walker equations \citep{BD91}, and by ARIMA, where autoarima was run once on each of the original series and the optimized orders are then applied to each derived boosted series; 
-3) the forecasting of all the boosted series generated as above to obtain the boosted forecasts was tested with AR($p$), Random Forest or ARIMA. In the case of ARIMA, autoarima was only repeated on the first series of each bootstrap set. In the case of AR, the parameter $p$ was set for each series after a loop on different $p$ values, keeping the one that minimized the corresponding AIC value.
+1) the bootstrap sets contained 75, 125 or 175 series; 
+2) the bootstrap sets were generated by an AR(5) model (from python's \textit{statsmodels} v.0.15.0), where parameters were estimated using Yule-Walker equations \citep{BD91}; 
+3) the forecast of all the boosted series generated as above was tested with AR($p$), Random Forest or ARIMA. In the case of ARIMA, autoarima was only repeated on the first series of each bootstrap set. In the case of AR, the parameter $p$ was set for each series after a loop on different $p$ values, keeping the one that minimized the corresponding AIC value.
 
 Figure \ref{fig:distr} shows two examples of forecast distributions obtained for two different series. The green bars correspond to the distribution of the results obtained by the AR[p] model over the differently recolored alternatives of a series. The distribution is superimposed with lines representing the results of other forecasting algorithms applied to the original series.
 
@@ -755,7 +755,7 @@ Figure \ref{fig:distr} shows two examples of forecast distributions obtained for
     {}
 \end{figure}
 
-The forecasts were compared using three cost functions: mean absolute error (MAE), mean squared error (MSE) and bias. Appendix \ref{app:errcost} reports the error values, rather than the rank-based values, for all boostset sizes. 
+The forecasts were compared using three cost functions: mean absolute error (MAE), mean squared error (MSE) and bias. Appendix \ref{app:errcost} reports the error values for all boostset sizes, in this section we consider rank-based values. 
 
 %Table \ref{table:YWARranks} presents the results of comparing the forecasts obtained using standard algorithms with those obtained using boosting. The boosted series were computed using an AR(5) model based on Yule-Walker equations. The forecasts of these series were obtained using a simple autoregressive model. The boosted sets consisted of 75, 125, and 175 series, which are labelled $YW\_AR\_75$ (standing for Yule-Walker, AutoRegressive, 75 series bootstrap set), $YW\_AR\_125$, and $YW\_AR\_175$, respectively.
 
@@ -801,8 +801,13 @@ The forecasts were compared using three cost functions: mean absolute error (MAE
 The relative merits of the different forecasting approaches are highlighted by critical difference diagrams based on the non-parametric Friedman test followed by a post-hoc Nemenyi test. These diagrams allow for a visual comparison of performance ranks and indicate whether the differences between classifiers are statistically significant \citep{D06}. In our case, the graphs were generated using the SciKit version \citep{SciKitCD} and plot the average rank across all series for each algorithm along the x-axis. Horizontal bars connect those that could not be considered statistically different.
 We report here ranking results, where ranks are computed on the corresponding forecasts for each series according to the quality of the considered function to emphasize how the algorithms perform relative to each other. Then, the rank of each function is averaged over all series.  
 
-Figures \ref{fig:ywar75} and \ref{fig:ywar175} show a comparison of the ranks on MAE for the 75 series boostset and on MSE for the 175 series boostset. Bootstrap point forecasts were obtained using the mean (fcast\_avg) or median (fcast\_50) of replicate forecasts.
+Figure \ref{fig:ywar75} 
+%and \ref{fig:ywar175} 
+shows a comparison of the ranks on MAE for the 75 series boostset.
+% and on MSE for the 175 series boostset. 
+Bootstrap point forecasts were obtained using the mean (fcast\_avg) or median (fcast\_50) of replicate forecasts.
 In both cases, as with all those tested (see Appendix \ref{app:errcost}), the accuracy of the boost forecasts is significantly higher than that obtained with alternative models. The results are consistent across bootstrap sizes for MAE and MSE (Appendix \ref{app:errcost}). Bias rankings differ, although the absolute reported bias remains below 1\% of the empirical mean for all methods.
+In the case of the problem of interest, these results show that tested AR–bootstrap structure combines competitive predictive accuracy with an interpretable base forecasting model.
 
 \begin{figure*}
 	\centering
@@ -811,16 +816,15 @@ In both cases, as with all those tested (see Appendix \ref{app:errcost}), the ac
 	\label{fig:ywar75}
 \end{figure*}
 
-\begin{figure*}
-	\centering
-	\includegraphics[width=0.75\linewidth]{figs/sp_MSE_res_YW_AR_175.eps}%
-	\caption{Average ranks for MSE on instance res\_YW\_AR\_175 (Yule-Walker, AR, 175 scenarios)}
-	\label{fig:ywar175}
-\end{figure*}
+%\begin{figure*}
+%	\centering
+%	\includegraphics[width=0.75\linewidth]{figs/sp_MSE_res_YW_AR_175.eps}%
+%	\caption{Average ranks for MSE on instance res\_YW\_AR\_175 (Yule-Walker, AR, 175 scenarios)}
+%	\label{fig:ywar175}
+%\end{figure*}
 
 %Our relatively short time series require a forecasting approach that can handle both limited data and non-stationarity.  Although sophisticated machine learning models such as recurrent neural networks (RNNs) and gradient boosting machines (GBMs) have become more popular in recent years, they can perform less well when there is limited data available, particularly when the data has non-stationary properties. This can lead to overfitting. The autoregressive (AR) model combined with MEB offers a powerful and promising alternative.  This technique performed excellently in the context of this study, consistently outperforming more complex machine learning models. It offers an approach based on robust statistical principles that mitigates the risk of overfitting inherent in many AI approaches. Moreover, the AR model combined with the bootstrap methodology provides reliable forecasts ideally suited to integration into the subsequent optimization module.  
 
-The tested AR–bootstrap structure combines competitive predictive accuracy with an interpretable base forecasting model.
 
 % ==================================================================================================================
 \subsection{Prescriptive module tests}  \label{Subsec:prescrtest}
@@ -841,7 +845,7 @@ Using a minimum training length of 24 observations for the AR recursions yields 
 
 Given these input data, we ran experiments first to assess the effectiveness of each model on the use case data, then we study the impact of the variation of the remaining sets of parameters of the formulation, i.e., cardinality of the boostsets, number of splittable stores, and assumptions on inventory costs. These test reports on the sensitivity of the solution to variations in the instance coefficients. Appendix B of the Electronic Companion provides an initial study of the fitness landscape for the split-assignment problem, using a set of artificial benchmark instances.
 
-All reported tests were run on the same machine as in subsection \ref{Subsec:predtest}, all control paramaters were identified by the Optuna package \citep{optuna19}.
+All reported tests were run on the same machine as in subsection \ref{Subsec:predtest}, all control parameters were identified by the Optuna package \citep{optuna19} and optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
 
 \subsubsection{Test case solution}
 
@@ -927,30 +931,17 @@ c_j=
 \end{cases}
 $
 
-\noindent with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters.
+\noindent with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters. Splittable clients were chosen in decreasing request order.
 
-We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}.
+We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameters values and were obtained by means of the matplotlib package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution tat was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
 
 
-\paragraph{Bla bla}
+\paragraph{Robustness}
 
-The size of the boostset helps to stabilize the results during forecasting, as introduced in subsection \ref{Subsec:predictive}, but it also has a deep impact on the optimization. In fact, the number of variables and constraints in the DE formulation do not depend on the size of the boostset, larger boostsets are more likely to contain unusual values or combinations thereof. This makes the constraints in equation (\ref{DErequest}) progressively harder to satisfy, which increases the cost and may render the instance infeasible.
-To ascertain this, we conducted experiments using 75, 125 and 175 series boostsets, with a time limit of 600 seconds on the optimization process. Figure \ref{fig:bsize} shows a boxplot diagram depicting the distribution of the optimized cost over a number of tests equal to 1/5 of the number of series in the boostset, i.e., 15, 25, 35, respectively.
+The robustification of a solution entails trading cost for robustness. BESO permits to gauge the trade-off by means of its control parameters, the most influential ones being $\kappa$ and $\gamma$ in the case of the allocation problem at hand.
+Figures \ref{fig:robust} and \ref{fig:tot_overloads} show the contrasting effects of increasing their values. Both parameters affect the objective-aware probabilities, by store-level and scenario-level entropy tilting (see Section \ref{Subsec:resampling}) and their increase in value corresponds to an increase in robustness, therefore also to an expected increase in cost.
 
-\begin{figure*}
-	\centering
-	\includegraphics[width=0.7\linewidth]{figs/assgn_by_b.eps}%
-	\caption{Allocation cost for increasing number of splittable}
-	\label{fig:bsize}
-\end{figure*}
-
-\begin{figure*}
-	\centering
-	\includegraphics[width=0.7\linewidth]{figs/assgn_by_totdispfact.eps}%
-	\caption{Allocation cost for increasing center availability}
-	\label{fig:bsize}
-\end{figure*}
-
+The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}b). Both parameters show to be effective, but in the case of this problem the most impactful one is $\kappa$.
 
 \begin{figure}
 	\FIGURE
@@ -959,21 +950,86 @@ To ascertain this, we conducted experiments using 75, 125 and 175 series boostse
 		\begin{minipage}[t]{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figs/assgn_by_kappa.eps}\\[-0.45em]
-			\label{fig:dista}%
+			\label{fig:assk}%
 			\textit{(a) kappa}
 		\end{minipage}%
 		\hfill
 		\begin{minipage}[t]{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figs/assgn_by_gamma.eps}\\[-0.45em]
-			\label{fig:distb}%
+			\label{fig:assg}%
 			\textit{(b) gamma}
 		\end{minipage}%
 	}
-	{Assignment cost by increasing robustness. \label{fig:robust} }
+	{Allocation cost by increasing robustness. \label{fig:robust} }
 	{}
 \end{figure}
 
+
+\begin{figure}
+	\FIGURE
+	{
+		\centering
+		\begin{minipage}[t]{0.48\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{figs/tot_overloads_by_kappa.eps}\\[-0.45em]
+			\label{fig:totoverk}%
+			\textit{(a) kappa}
+		\end{minipage}%
+		\hfill
+		\begin{minipage}[t]{0.48\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{figs/tot_overloads_by_gamma.eps}\\[-0.45em]
+			\label{fig:totoverg}%
+			\textit{(b) gamma}
+		\end{minipage}%
+	}
+	{Overload extents. \label{fig:tot_overloads} }
+	{}
+\end{figure}
+
+\paragraph{Instance structure} 
+
+A further observation about robustness, Figure \ref{fig:bover} shows the average number of DCs (over 5) that resulted to be overloaded by increasing the number of splittable customers. This is the most significant structural parameter with respect to eventual feasibility, an increase in the number of splittable customers would require a parameter setting different from that optimized in the single service case.
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=0.5\linewidth]{figs/true_overloads_by_b.eps}%
+	\caption{Overloaded centers by increasing number of splittable customers}
+	\label{fig:bover}
+\end{figure*}
+
+When we turn to consider the impact on cost of the instance features, we see that the two most important ones are the number of splittable customers and the space available at the DCs.
+As for the first, an increase in the number of splits entails an increase in the number of used arcs, therefore the allocation cost increases (Figure \ref{fig:allb}a). This increase would be mitigated when actual multiple delivery routes were computed, a feature we do not consider in our model.
+Conversely, an increase in the available space at the DCs permits to derive less expensive solutions, as it permits to allocate more customers to their nearer centers.
+
+\begin{figure}
+	\FIGURE
+	{
+		\centering
+		\begin{minipage}[t]{0.48\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{figs/assgn_by_b.eps}\\[-0.45em]
+			\label{fig:allb}%
+			\textit{(a) number of splittable customers}
+		\end{minipage}%
+		\hfill
+		\begin{minipage}[t]{0.48\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{figs/assgn_by_totdispfact.eps}\\[-0.45em]
+			\label{fig:alldispf}%
+			\textit{(b) DC space availability}
+		\end{minipage}%
+	}
+	{Allocation cost by instance features. \label{fig:allocation} }
+	{}
+\end{figure}
+
+\paragraph{Computational cost}
+
+Finally, Figure \ref{fig:cputime} shows the impact of different parameter values on the CPU time for the solution. In the case of instances with 50 customers and 5 centers, optimality was always achieved well within the allotted time, and scenario generation required a GPU time (at most 3 seconds) negligible with respect to MILP optimization.
+
+The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 almost doubles the solution time (Figure \ref{fig:cpug}a), and the number of scenarios considered in the bootstrapped set (Figure \ref{fig:cpuns}b).
 
 \begin{figure}
 	\FIGURE
@@ -982,14 +1038,14 @@ To ascertain this, we conducted experiments using 75, 125 and 175 series boostse
 		\begin{minipage}[t]{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figs/tbdro_by_gamma.eps}\\[-0.45em]
-			\label{fig:dista}%
+			\label{fig:cpug}%
 			\textit{(a) gamma}
 		\end{minipage}%
 		\hfill
 		\begin{minipage}[t]{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figs/tbdro_by_nscen.eps}\\[-0.45em]
-			\label{fig:distb}%
+			\label{fig:cpuns}%
 			\textit{(b) nscen}
 		\end{minipage}%
 	}
@@ -998,131 +1054,9 @@ To ascertain this, we conducted experiments using 75, 125 and 175 series boostse
 \end{figure}
 
 
-\begin{figure}
-	\FIGURE
-	{
-		\centering
-		\begin{minipage}[t]{0.48\textwidth}
-			\centering
-			\includegraphics[width=\linewidth]{figs/true_overloads_by_gamma.eps}\\[-0.45em]
-			\label{fig:dista}%
-			\textit{(a) gamma}
-		\end{minipage}%
-		\hfill
-		\begin{minipage}[t]{0.48\textwidth}
-			\centering
-			\includegraphics[width=\linewidth]{figs/true_overloads_by_kappa.eps}\\[-0.45em]
-			\label{fig:distb}%
-			\textit{(b) nscen}
-		\end{minipage}%
-	}
-	{true overloads. \label{fig:cputime} }
-	{}
-\end{figure}
-
-
-\begin{figure*}
-	\centering
-	\includegraphics[width=0.7\linewidth]{figs/true_overloads_by_b.eps}%
-	\caption{true overloads}
-	\label{fig:bsize}
-\end{figure*}
-
-Figure \ref{fig:bsize} has a red horizontal line at the cost value for the deterministic case. Therefore, the increase in cost can be considered a quantification of the value of information about storage requests. We observe that the cost remains relatively stable for the 75 and 125 series sets, but increases significantly for the 175 boostset. This is due to the increased difficulty of the larger boostset instances, which meant that some could only be solved heuristically within the time limit. While all instances were feasible, seven out of 35 still had a gap between the lower and upper bounds after 600 seconds of CPU time. 
-
-Finally, we note that, as expected, taking the optimal solution obtained with the coefficients imposed by the 75 series and evaluating it with the coefficients of the 125 series results in a more costly solution than that computed with the 125 series coefficients. More interestingly, however, this solution is not feasible with the 175 series coefficients.
-
-For your 125 trajectories, for BESO I would initially use
-
-$$
-L=25,\qquad K=50.
-$$
-
-Thus, generate 50 empirical distributions, each based on 25 draws from the 125 trajectories. Because sampling is with replacement, you are not restricted to five disjoint groups.
-
-I would then perform sensitivity tests with
-
-$$
-L\in\{10,25,50\}.
-$$
-
-Their interpretation is:
-
-* \(L=10\): dispersed empirical distributions and relatively strong robustness;
-* \(L=25\): reasonable intermediate specification;
-* \(L=50\): distributions closer to the cost-aware reference distribution and milder robustness.
-
-I would use \(L=5\) only as a deliberately conservative stress test. With five atoms, the worst of many group averages can be dominated by accidental composition.
-
-The number \(K\) controls how thoroughly you explore the space of plausible distributions. Values around \(25\)–\(50\) should be adequate for an initial implementation; increasing \(K\) makes it more likely that an adverse empirical distribution is included.
-
-Computationally, this need not create \(K L\) separate recourse models. You retain only the 125 original scenario-specific recourse blocks \(Q(x,\rho^s)\); the \(K\) distributions merely give you \(K\) different vectors of coefficients \(w_{ks}\) and hence \(K\) epigraph constraints.
-
-
-\paragraph{Increasing number of splittable stores}
-
-A defining feature of the problem we face is the possibility of accepting split service for some stores. This is unusual for allocation problems and results from the requirement to perform specific what-if analyses on the results. The number of stores allowed to split, and which ones they are, is given in input. In the actual case, the service to a store, if splittable, could be split between at most two DCs, and the quantities delivered had to be integers, as specified in all formulations.
-
-The stores to be split are chosen from the most requesting stores. We ran a series of tests based on 75 series boostsets, allowing the 0, 4, 8, and 12 most requesting stores to be split. Figure \ref{fig:bmult} shows the corresponding boxplots.
-
-\begin{figure*}
-	\centering
-	\includegraphics[width=0.65\linewidth]{figs/figbmult.eps}%
-	\caption{Allocation cost for increasing number of splittable stores}
-	\label{fig:bmult}
-\end{figure*}
-
-Allowing a service to be split for a store is a partial relaxation of the corresponding assignment constraint, so the expected optimal cost is lower. This can indeed be seen in figure \ref{fig:bmult}, where the more stores that are permitted to split, the lower all distribution moments become. However, the marginal decrease becomes smaller as the number of stores who can split increases, since splitting a small store may result in only a small contribution, if any.
-
-\paragraph{Impact of different inventory cost assumptions}
-
-A further set of tests was conducted to determine the impact of inventory costs $h_i$, $i \in I$ on the search process. Recall that in the original case study, one of the objectives was to determine how much space should be rented in the only DC not owned by the company, where storage space needs to be leased. The data of the case study proposed in \citet{MZ23} did not report storage costs. Here, we consider storage costs that are inversely proportional to the average distance of the DC from the stores. We consider three settings, one with no storage costs, one where only the most distant DC incurs costs, and one where all DCs need to lease space. Costs are proportional to the quantities stored and are therefore influenced by the allocation policy.
-
-All the tests were performed using the 75-series boost set. The focus of the analysis is not on the increase in optimal costs, since an increase in the costs of the decision variables clearly leads to an increase in the total costs. Rather, the focus is on the variation in the complexity of the search, as reflected in the CPU time required to reach the final result, and on the optimality or feasibility of the solutions. To evaluate the effectiveness of increasingly lengthy searches, we present results after 600, 1200, and 3600 seconds of CPU time.
-The results are summarized in the table \ref{table:qcost}. All results are based on 15 repetitions, and the columns show:
-	 $n$: number of stores (stores);
-	 $m$: number of DCs;
-	 $n_{boost}$: number of series in the boostset;
-	 $n_q$: number of DCs incurring leasing costs;
-	 $n_{inf}$: number of infeasible solutions at the end of the search;
-	 {\it GAP lin}: average gap between the linear bound and the best solution at the end of the search;
-	 {\it GAP fin}: average gap between the best lower bound and the best solution at the end of the search;
-	 {\it t.CPU}: average CPU time (in sec) of the search process.
-\begingroup
-\renewcommand{\arraystretch}{0.50}
-\begin{table}
-	\centering
-	\renewcommand{\arraystretch}{1.0}
-	\begin{tabularx}{0.8\textwidth}{CCCC|CCCC}
-		$n$ & $m$ & $n_{boost}$ & $n_q$ & $n_{inf}$ & GAP~lin & GAP~fin & t.CPU \\
-		\hline
-		52 & 4 & 75        & 0 & 0    & 0.01    & 0.00    &  333.95 \\
-		\hline
-		52 & 4 & 75        & 1 & 1    & 0.18    & 0.17    &   600  \\
-		52 & 4 & 75        & 1 & 0    & 0.15    & 0.14    &  1200 \\
-		52 & 4 & 75        & 1 & 0    & 0.14    & 0.13    &  3600 \\
-		\hline
-		52 & 4 & 75        & 2 & 0    & 0.04    & 0.04    &   600 \\
-		52 & 4 & 75        & 2 & 0    & 0.01    & 0.03    &   1200 \\
-		52 & 4 & 75        & 2 & 0    & 0.01    & 0.03    &   3600 \\
-		\hline
-		52 & 4 & 75        & 3 & 0    & 0.01    & 0.00    &  211.03 \\
-		\hline
-		52 & 4 & 75        & 4 & 0    & 0.01    & 0.00    &  13.00 \\
-		\hline
-	\end{tabularx}
-	\caption{Gap and CPU time for increasing number of leased DCs.}
-	\label{table:qcost}
-\end{table}
-\endgroup
-
-Table \ref{table:qcost} illustrates an interesting feature of the fitness landscape of this split-cost allocation problem: the complexity of the search is not monotonic with respect to the number of leased DCs. In fact, CPLEX was able to solve all instances to optimality for 0, 3 and 4 leased DCs. However, for 1 or 2 leased DCs, it was never able to prove the optimality of the best solution found within the time limit of 3600 seconds. Furthermore, instances with one leased DC are more challenging than those with two, as demonstrated by the gap between the lower and upper bounds, both between the linear relaxation bound and the best solution found and between the best final lower bound and the best solution. This feature is discussed further in Appendix B of the Electronic Companion.
-
-As a final note, we point out that the objective function was structured to lexicographically first strive for feasibility and then optimize within the feasible domain. In fact, all instances have always resulted in feasible solutions. Reducing the cost coefficient of the request slack variables allows us to explore the trade-off between solution cost and the probability of reaching an infeasible solution. However, we did not explore this further.
-
 \section{Conclusions and future directions} \label{Sec:conclusions}
 
-This paper introduces Bootstrap Enhanced Scenario Optimization (BESO), a framework for deriving predictive prescriptions from  relevant data series. It integrates statistically grounded forecasting with scenario-based optimization by generating future scenarios via bootstrapped autoregressive time series, while incorporating feedback from the optimization stage. A two-echelon logistics case study illustrates how BESO forecasts retailer demand and supports DC allocation, enabling decisions on inventory, capacity, and assignment that reflect both cost structures and uncertainty.
+This paper introduces Bootstrap Enhanced Scenario Optimization (BESO), a framework for deriving predictive prescriptions from  relevant data series. It integrates statistically grounded forecasting with scenario-based optimization by generating future scenarios via bootstrapped autoregressive time series, while incorporating feedback from the optimization stage. A two-echelon logistics case study illustrates how BESO forecasts retailer demand and supports DC allocation, enabling decisions on inventory, capacity, and allocation that reflect both cost structures and uncertainty.
 
 BESO couples prediction and prescription in both directions, without iteration: the forecasts define the scenarios of the optimization model, and the cost and capacity data of that model shape the probabilities assigned to them. Neither the trajectories nor the forecasting model is revised in the light of the optimization results.
 
@@ -1227,7 +1161,7 @@ Results are reported in table \ref{tab:results}, whose columns show:
 	\item[$t.scen$] the time, in seconds, for generating all scenarios;
 	\item[avg $t_{dro}$] average cpu time, in seconds, for solving problem DRO;
 	\item[std $t_{dro}$] standard deviation of cpu time, in seconds, for solving problem DRO;
-	\item[assgn] average assignment cost;
+	\item[assgn] average allocation cost;
 	\item[hndl] average handling cost;
 	\item[overl] average number of overloaded centers in the DRO solution;
 	\item[true overl] average number of overloaded centers when the solution was applied to the actual test data;
@@ -1293,12 +1227,12 @@ The first three parameters, $ncust/ncent$, $\alpha$ and $b$ are parameters of th
 
 Table \ref{tab:results} shows how the results respond to each parameter. 
 Instance size has the largest effect. Moving from 50/5 to 150/15 raises the average DRO time from about 447 s to 2435 s, which is close to the 2400 s limit, and no instance is solved to optimality at the largest size. The true overloads rise from 0.6 to 5.6 over the same range. 
-Increasing $\alpha$ (more spare capacity) lowers the assignment cost, from 59133 to 47583, a drop of roughly 20\%. 
+Increasing $\alpha$ (more spare capacity) lowers the allocation cost, from 59133 to 47583, a drop of roughly 20\%. 
 Handling costs and overloads change little. 
 Increasing $b$ makes the solution more expensive, since the handling cost rises from 2046 to 3290 (about 60\%). The number of true overloads also grows, from 0.6 to 3.4, while the solution time falls. 
-For $\gamma$, the DRO time is the variable that changes most. It almost triples, from 442 s to 1272 s, while assignment and handling costs and overloads stay essentially unchanged. 
+For $\gamma$, the DRO time is the variable that changes most. It almost triples, from 442 s to 1272 s, while allocation and handling costs and overloads stay essentially unchanged. 
 For $\mu$, the DRO time rises moderately, from 280 s to 477 s, and the other variables are almost constant. 
-For $\kappa$, the true overloads fall from 1.6 to 0.6 as $\kappa$ increases. The assignment cost rises slightly, by about 1\%, and the DRO time rises moderately. 
+For $\kappa$, the true overloads fall from 1.6 to 0.6 as $\kappa$ increases. The allocation cost rises slightly, by about 1\%, and the DRO time rises moderately. 
 Finally, $m$ and $d$ show no relevant differences. Costs and overloads are identical across their values, and the solution times vary only mildly (434--460 s for $m$, 370--445 s for $d$). The solution is therefore robust to the number of scenarios and draws. In every configuration, the DRO solution has no overloaded centers.
 
 \section{Appendix C: DRO model properties} \label{app:proofs}
@@ -1513,7 +1447,7 @@ Without the coupling \eqref{eq:crn}, the same argument shows that the pool
 obtained with a larger $\kappa$ is stochastically larger. If $p^{OA}$ depends on
 $\kappa$ through $f_s$ and $g_s$, the conclusion is not guaranteed.
 
-In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, assignment cost rises and true overload falls. This agrees with the direction of Proposition \ref{prop:mono}.
+In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, allocation cost rises and true overload falls. This agrees with the direction of Proposition \ref{prop:mono}.
 
 \begin{proposition}[Box bounds and limit in $\kappa$]
 	\label{prop:box}
