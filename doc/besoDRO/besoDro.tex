@@ -82,7 +82,7 @@
 \setlength{\belowdisplayshortskip}{0pt}
 
 % Management Science section
-\RUNAUTHOR{Fenga ans Maniezzo}
+\RUNAUTHOR{Fenga and Maniezzo}
 \RUNTITLE{Bootstrap Enhanced Scenario Optimization}
 \TITLE{Bootstrap Enhanced Scenario Optimization, a Case Study in City Logistics}
 \ARTICLEAUTHORS{%
@@ -167,18 +167,18 @@ components. Finally, we do not claim a finite-sample out-of-sample guarantee for
 BESO-DRO.
 
 The remainder of the paper is organized as follows.
-Section~\ref{sec:literature} reviews the related literature,
-Section~\ref{sec:case} describes the problem used for illustration,
-Section~\ref{sec:beso} presents the framework and
-Section~\ref{sec:application} its instantiation. Section~\ref{sec:results}
-reports the computational results, and Section~\ref{sec:conclusions} concludes.
+Section~\ref{Sec:literature} reviews the related literature,
+Section~\ref{Sec:testcase} describes the problem used for illustration,
+Section~\ref{Sec:BESOtheory} presents the framework and
+Section~\ref{Sec:BESO2ech} its instantiation. 
+Section~\ref{Sec:results} reports the computational results, and Section~\ref{Sec:conclusions} concludes.
 
 % Replacement for Section 2. Keys refer to section2.bib (natbib, author-year).
-\section{Literature review}\label{sec:literature}
+\section{Literature review}\label{Sec:literature}
 
 A scenario-based model of decision making under uncertainty embodies three choices: how scenarios are generated from data, what probability each of them receives, and how the decision is protected against errors in the resulting distribution. We organize the review around these choices and then turn to the application.
 
-\subsection{Generating scenarios from data}\label{sec:lit-generation}
+\paragraph{Scenario generation. }\label{sec:lit-generation}
 
 Stochastic programming with recourse represents uncertainty through a
 probability distribution of the unknown parameters
@@ -208,8 +208,7 @@ the replicates are ultimately aggregated. We also retain them individually: the
 forecasting model is refitted on each replicate, and the resulting forecasts
 form the scenario pool.
 
-\subsection{Decision-aware prediction and scenario weighting}
-\label{sec:lit-decision}
+\paragraph{Decision-aware prediction. } \label{sec:lit-decision}
 
 A forecast or a scenario set that is accurate in a statistical sense need not yield good decisions. The ``smart predict-then-optimize'' (SPO) framework of \citet{ElmachtoubGrigas2022} therefore trains the prediction model with a loss that measures the decision error induced by the prediction. Unlike in SPO, our forecasting model is not retrained on a decision loss, and the tilted distribution is not claimed to approximate the original stochastic program optimally.
 Within stochastic programming, problem-driven scenario generation uses the structure of the optimization model to select scenarios: \citet{HenrionRomisch2022} replace generic probability metrics with stability estimates based on problem data, and \citet{Fairbrother2019} concentrate scenarios in the region that determines a tail risk measure.
@@ -223,7 +222,7 @@ deliberately cost-aware reference distribution, whose degree of risk aversion is
 set by an explicit parameter. A second, store-level tilt determines which
 bootstrap forecasts enter the pool.
 
-\subsection{Robustness to distributional uncertainty}\label{sec:lit-dro}
+\paragraph{Robustness and distributional uncertainty. }\label{sec:lit-dro}
 
 Distributionally robust optimization (DRO) evaluates each decision under the
 least favorable distribution in an ambiguity set; see \citet{Kuhn2025} for a
@@ -254,8 +253,7 @@ its SAA counterpart. In exchange, we do not establish a finite-sample
 out-of-sample guarantee: conservativeness is governed by $d$ and $m$, which are
 calibrated empirically.
 
-\subsection{Demand uncertainty in allocation and inventory deployment}
-\label{sec:lit-application}
+\paragraph{Demand uncertainty in allocation and inventory levels. } \label{sec:lit-application}
 
 Inventory management across several echelons has been studied since
 \citet{ClarkScarf1960}. When the demand distribution is unknown, data-driven
@@ -271,7 +269,7 @@ location models of \citet{SnyderDaskin2006}. These models take scenarios or
 demand distributions as given. Our concern is how to obtain them when each store
 offers only a short, nonstationary history.
 
-\subsection{Positioning}\label{sec:lit-positioning}
+\paragraph{Positioning. }\label{sec:lit-positioning}
 
 Table~\ref{tab:positioning} compares our approach with the closest
 methodological references. To the best of our knowledge, the maximum entropy
@@ -310,34 +308,7 @@ models and assess them on a store allocation problem based on company data.
 	\end{tabular}
 \end{table}
 
-
-\section{Literature review} \label{Sec:literature}
-
-The paper intersects different research threads, both in terms of the theoretical contribution and the application use case.
-
-\subsection{Predictive Prescriptions and Distributionally Robust Optimization}
-
-Stochastic programming has long served as a fundamental framework for modeling decision-making under uncertainty, primarily through expected-value models and recourse formulations \citep{D55,B55}. As the field matured, methods evolved to address model robustness. Robust optimization \citep{BS04} proposes a deterministic reformulation considering worst-case outcomes within a defined uncertainty set. A major development is {\it Distributionally Robust Optimization} (DRO), which seeks decisions that are robust against the worst-case probability distribution of the uncertain parameters within a prescribed {\it ambiguity set} \citep{DY10}.
-
-The ambiguity set ($\mathcal{U}$) in DRO is a carefully constructed family of probability distributions that is assumed to contain the true, but unknown, distribution of the uncertain parameters. The core idea is to optimize the worst-case expected performance over all distributions within this set, thereby providing robustness against distributional uncertainty. Different DRO methodologies differ primarily in the way this ambiguity set is defined. \citet{DY10} propose ambiguity sets characterized by known moment information, such as bounds on the mean vector and covariance matrix of the uncertain parameters. \citet{BTGN13} instead consider ambiguity in probability distributions characterized through $\phi$-divergence-based uncertainty regions, which can be constructed as statistical confidence regions around estimated probability vectors. More recently, \citet{EK18} define the ambiguity set as a Wasserstein ball around the empirical distribution, obtaining tractable convex reformulations while providing finite-sample performance guarantees. Despite their differences, these approaches share the common characteristic that the ambiguity set is designed independently of the forecasting process that generates the uncertain parameters.
-
-A primary technique for applying both stochastic programming and DRO is {\it Scenario-Based Optimization}. This approach discretizes the continuous probability distribution of uncertain parameters into a finite set of representative scenarios. The {\it Sample Average Approximation} (SAA) method is a cornerstone of this paradigm \citep{SH98}, approximating the unknown distribution by the empirical distribution obtained from a sample of independent and identically distributed realizations. Extending this idea, \citet{BK19} replace the uniform scenario weights of SAA with covariate-dependent weights derived from nonparametric learning methods, yielding predictive prescriptions that approximate the conditional distribution of the uncertain parameters given observed side information.
-
-The integration of forecasting and scenario-based optimization---often referred to as {\it predict-then-optimize}---has recently attracted considerable attention. The traditional workflow follows a two-stage paradigm in which a forecasting model (e.g., SARIMA, GARCH, or LSTM) first predicts future uncertain parameters, after which a separate scenario generation phase constructs the optimization input from the predictive distribution. This sequential approach has been questioned because prediction errors that are statistically small may nevertheless induce substantial degradation in the quality of the downstream decision. To address this limitation, \citet{EG22} propose the {\it Smart Predict-then-Optimize} (SPO) framework, in which the prediction model is trained using a loss function that measures the resulting decision regret rather than conventional prediction error. Consequently, the learned predictor is optimized for its usefulness to the downstream optimization problem rather than solely for predictive accuracy. Unlike DRO approaches, however, SPO does not model uncertainty through ambiguity sets nor optimize against worst-case probability distributions, but remains an empirical risk minimization framework with a decision-aware loss.
-
-Unlike these traditional DRO and predict-then-optimize approaches, our work introduces a novel framework that fundamentally links the statistical modeling of input data to the generation of the uncertainty set. Our {\it Bootstrap Enhanced Scenario Optimization} (BESO) framework leverages bootstrapped time series to generate future scenarios. This approach is conceptually aligned with DRO, as it seeks robustness across a set of statistically plausible distributions. However, rather than specifying the ambiguity set {\it a priori} through moment constraints, statistical divergences, or Wasserstein distances, BESO induces it directly from the bootstrap distribution generated by the Maximum Entropy Bootstrap (MEB), preserving the autocorrelation structure, non-stationarity, and other empirical characteristics of the historical time series. Moreover, scenarios are not generated as a post-processing step following forecasting, but emerge directly from the statistical model itself. Finally, we extend the MEB objective function by incorporating a downstream optimization component, thereby making the forecasting process explicitly aware of the optimization objective while simultaneously preserving the distributional robustness inherent in the bootstrap-generated scenario set. In this sense, our approach combines the complementary strengths of DRO, which emphasizes robustness to distributional uncertainty, and decision-aware learning methods such as SPO, which emphasize the quality of downstream decisions.
-
-\subsection{2-echelon logistics networks}
-
-Multi-echelon inventory management is a supply chain control strategy that coordinates inventory across multiple levels, called "echelons," of the chain \citep{Clark60}. The objective is to optimize inventory and routing costs across all levels of the supply chain rather than addressing each level in isolation. The literature on this strategy has expanded significantly, covering various aspects such as inventory control policies, replenishment strategies, and inventory risk management.
-
-The successful implementation of effective management policies hinges on sound forecasting and optimization processes. Specifically, in the context of 2-echelon logistics, prescriptions grounded in predictive analytics are essential for refining demand forecasting, inventory allocation, and transportation planning \citep{A01}. Considerable attention has been paid to demand forecasting \citep{Ma15,Shenstone01}, however, precise demand forecasting, especially within the context of dynamic retail environments characterized by fluctuating trends and seasonal variations, remains a significant obstacle. Multi-echelon demand forecasting commonly incorporates a variety of models that frequently rely on assumptions of stationarity and specific parametric distributional characteristics that are often violated in dynamic retail environments characterized by short-horizon, non-stationary demand series, leading to model mismatch and suboptimal prescriptions.
-
-The application of prescriptive analytics in 2-echelon logistics systems thus faces a critical challenge: how to robustly model the underlying uncertainty to support efficient management decision processes. Most documented multi-echelon inventory policies in the literature rely on instances with generic demand, often generated according to parametric distributions \citep{Escorcia20}. Our work addresses this methodological gap.
-
-By introducing the BESO framework, we provide a statistically-grounded approach to tactical logistics planning. BESO leverages the MEB to generate demand scenarios that accurately preserve the complex autocorrelation and non-stationary structure of empirical demand data. This novel method directly counters the limitations of traditional approaches that fail to capture the nuances of real-world volatility, enabling the distribution centers (DCs) to update their market forecast and anticipate the structural attributes of the model, ultimately providing valuable management insights \citep{P16}. We demonstrate this capability using a comprehensive real-world case study where all instance elements, from demand series to network configurations, are derived from actual records. This application provides a validation of how BESO improves both solution robustness and operational efficiency in multi-echelon inventory management.
-
-\section{The 2-echelon test case} \label{Sec:testcase}
+\section{The store allocation test case} \label{Sec:testcase}
 
 The test case, makes use of data that comes from an LSRT company that manages multiple retail stores in a large city in northern Italy, and was originally proposed in \citet{MZ23} for a different application that did not involve stochastic models. In this case, 52 stores provided aggregate sales time series data spanning at least 45 months prior to the forecast period, which is set at a three-month horizon, as detailed in the following. Each store maintains a small inventory, replenished by deliveries from one of four different distribution centers (DCs) in the area. The products are categorized into three lines: fresh, dry, and household. In this context, the focus has been exclusively on the logistics of dry and household goods, including product categories ranging from personal care items to basic electronics, from household goods to holiday decorations. For these product lines, DCs are required to maintain an aggregate inventory sufficient to cover a demand for a period of two weeks.
 
@@ -728,7 +699,7 @@ The available data in our use case consists of prewhitened time series for each 
 
 We tested bootstrap forecasting with the following settings: 
 1) the bootstrap sets contained 75, 125 or 175 series; 
-2) the bootstrap sets were generated by an AR(5) model (from python's \textit{statsmodels} v.0.15.0), where parameters were estimated using Yule-Walker equations \citep{BD91}; 
+2) the bootstrap sets were based on prewhitened series modelled by an AR(5) model (from python's \textit{statsmodels} v.0.15.0), where parameters were estimated using Yule-Walker equations \citep{BD91} before being generated by MEB; 
 3) the forecast of all the boosted series generated as above was tested with AR($p$), Random Forest or ARIMA. In the case of ARIMA, autoarima was only repeated on the first series of each bootstrap set. In the case of AR, the parameter $p$ was set for each series after a loop on different $p$ values, keeping the one that minimized the corresponding AIC value.
 
 Figure \ref{fig:distr} shows two examples of forecast distributions obtained for two different series. The green bars correspond to the distribution of the results obtained by the AR[p] model over the differently recolored alternatives of a series. The distribution is superimposed with lines representing the results of other forecasting algorithms applied to the original series.
@@ -829,57 +800,55 @@ In the case of the problem of interest, these results show that tested AR–boot
 % ==================================================================================================================
 \subsection{Prescriptive module tests}  \label{Subsec:prescrtest}
 
-The validation of the BESO framework was obtained comparing 4 different appraoches to the solution of the test case instnce:
+The validation of the BESO framework was obtained comparing 6 different approaches to the solution of the test case instance:
 \begin{description}
 \item[SAP] the baseline deterministic code using bagged bootstrap forecasts;
+\item[ETS] the same model as SAP using ETS forecasts;
 \item[BESO-SAA] the SAA version of BESO;
-\item [ETS] an alternative SAA deterministic equivalent based on ETS forecasts.
+\item [ETS-SAA] an alternative SAA deterministic equivalent based on ETS forecasts.
 \item[BESO-DRO] the DRO version of BESO;
 \item [WEK] a Wasserstein-based code structured following \cite{EK18};
 \end{description}
 
-{\it The ETS realiztion} was obtained using a parametric method which assumed a Gaussian distribution of forecasts from the request datasets. This comparison was conducted using scenarios derived from a Gaussian distribution based on the confidence intervals of the forecasts provided by an Holt-Winters ETS model \citep{HKOS08}.
+The {\it ETS realization} was obtained using a parametric method which assumed a Gaussian distribution of forecasts from the request datasets. This comparison was conducted using scenarios derived from a Gaussian distribution based on the confidence intervals of the forecasts provided by an Holt-Winters ETS model \citep{HKOS08}.
 
-For WEK, for each historical rolling forecast origin $t$ and each store $j$, we compute the three-step-ahead empirical forecast error $ e_{t,j}^{(3)} = y_{t+3,j}-\hat y_{t+3|t,j} $. For the validation, we use the same AR predictor adopted in BESO, but without bootstrap resampling, which is an integral part of our proposal. We do not center the ambiguity set directly on the 45 raw monthly observations, since the series are short and nonstationary, and demand at the target seasonal period cannot be regarded as exchangeable with that of arbitrary historical months.
-Using a minimum training length of 24 observations for the AR recursions yields 18 admissible forecast origins. The errors associated with each origin are retained jointly across stores and combined with the current three-step-ahead forecasts, thereby generating $N=18$ predictive demand scenarios $\rho^s$, $s\in S$. These scenarios provide a non-bootstrap empirical representation of predictive uncertainty and define the finite support of the Wasserstein benchmark.
+%For WEK, for each historical rolling forecast origin $t$ and each store $j$, we compute the three-step-ahead empirical forecast error $ e_{t,j}^{(3)} = y_{t+3,j}-\hat y_{t+3|t,j} $. For the validation, we use the same AR predictor adopted in BESO, but without bootstrap resampling, which is an integral part of our proposal. We do not center the ambiguity set directly on the 45 raw monthly observations, since the series are short and nonstationary, and demand at the target seasonal period cannot be regarded as exchangeable with that of arbitrary historical months.
+%Using a minimum training length of 24 observations for the AR recursions yields 18 admissible forecast origins. The errors associated with each origin are retained jointly across stores and combined with the current three-step-ahead forecasts, thereby generating $N=18$ predictive demand scenarios $\rho^s$, $s\in S$. These scenarios provide a non-bootstrap empirical representation of predictive uncertainty and define the finite support of the Wasserstein benchmark.
 
 Given these input data, we ran experiments first to assess the effectiveness of each model on the use case data, then we study the impact of the variation of the remaining sets of parameters of the formulation, i.e., cardinality of the boostsets, number of splittable stores, and assumptions on inventory costs. These test reports on the sensitivity of the solution to variations in the instance coefficients. Appendix B of the Electronic Companion provides an initial study of the fitness landscape for the split-assignment problem, using a set of artificial benchmark instances.
 
-All reported tests were run on the same machine as in subsection \ref{Subsec:predtest}, all control parameters were identified by the Optuna package \citep{optuna19} and optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
+All reported tests were run on the machine detailed at the beginning of the Section, all control parameters were identified by the Optuna package \citep{optuna19} and optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
 
 \subsubsection{Test case solution}
 
-Table \ref{table:compETS} presents a comparison of solutions obtained by different models on the use case instance. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and an SAA working on scenarios obtained from the ETS forecasts as describes at the beginning of the section; the last two columns compares two DRO approaches, BESO-DRO and WEK.
+Table \ref{table:compETS} presents a comparison of different models on the use case instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and an SAA working on scenarios obtained from the ETS forecasts as describes at the beginning of the section; the last two columns compares two DRO approaches, BESO-DRO and WEK. Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.8}
 \begin{table}
 	\centering
 	\begin{tabular}{l|cccccc|}
-		                  &  ETS  &    SAP   & BESO-SAA &  ETS-SAA & BESO-DRO & WEK  \\
+		                  &  ETS  &    SAP   & BESO-SAA &  ETS-SAA & BESO-DRO  & WEK  \\
 		\hline
-		Assign. Cost      & 19769 & 20604 &  20529.78 & 19918.27 &  20543.12 & 19990.33\\
-		Optimality gap\%  &    0  &    0     & 0        &  0       & 0        & 0\\
-		Infeasibilities   &    0  &    0     & 0        &  0       & 0        & 0\\
-        num.variables     &   468 &    468   & 19708    &   19708  & 19709    & 19784\\
-        num.constraints   &   316 &    316   & 19852    &   19852  & 19952    & 25477\\
-        num.non zeros     &  1040 &    1092  & 66508    &   66508  & 255451.2   & 662683\\
-		t.Cpu             & 49.47 &    10.17 &  101.97  &   255.87 &  114.08  & 883.46\\
+		Assign. Cost      & 19769 & 20604    & 20529.78 & 19918.27 &  20543.12 & 19990.33\\
+		Optimality gap\%  &    0  &    0     & 0        &  0       & 0         & 0\\
+		Infeasibilities   &    0  &    0     & 0        &  0       & 0         & 0\\
+        num.variables   &   468 &    468   & 19708    & 19708    &  19709    & 19784\\
+        num.constraints &   316 &    316   & 19852    & 19852    &  19952    & 25477\\
+        num.non zeros   &  1092 &    1092  & 66508    & 66508    & 255451.2  & 662683\\
+		t.Cpu             & 10.37 &    10.17 & 101.97   &   155.87 &    114.08 & 183.46\\
 		\hline
 	\end{tabular}
-	\caption{Solution and model data on the use case instance and 75 bootsrap set}
+	\caption{Solution and model data on the use case instance and 75 bootstrap set}
 	\label{table:compETS}
 \end{table}
 \endgroup
 
-BESO SAA has always the same number of non zeros and BESO DRO different numbers Because BESO-SAA has no resampling step: every run uses the same fixed scenarios and the same constraints. A different random seed therefore doesn’t change its constraint matrix or nonzero count.
-In BESO-DRO, the seed changes the sampled distributions and which scenario terms appear in each worst-case constraint. That changes the nonzero count, while the number of rows and columns stays fixed.
+The models of the pairs ETS / SAP and BESO-SAA / ETS-SAA have the same structure and consequently the same dimensions, they differentiate only in the value of the forecasted parameters. BESO-DRO has different number of nonzeros because of the resampling step, a different random seed changes its constraint matrix or nonzero count, while the number of rows and columns stays fixed.
 
-Table \ref{table:resETS} details the proposed usage of the  DCs in the different cases. It appears that DC 2, the biggest owned one, is the overloaded one in both cases, even though by small amounts. 
+The results for the optimality gap and infeasibilities refer to the application of the models to the training data, where all models obtained solutions that could accommodate all requests. The smaller deterministic models were solved fastest, the SAA models were slower on average and the DRO ones took the longest. The bootstrap-based stochastic models were consistently faster than their respective counterparts. BESO-DRO, which has an additional column ($z$) and 100 extra constraints, is only slightly slower than BESO-SAA, but faster than WEK, which has a denser constraint matrix and more constraints.
 
-exp: expected peak delivery from the DC
-act: actual delivery applying the optimized solution to the actual end-of-year data
-ovr: overload induced by actual data
+Table \ref{table:resETS} presents the results for the use case instance provided by the alternative methods. For each of the four available centers and for each method, it shows the expected peak delivery from the DC ($exp$), the true delivery computed by applying the optimized solution to the actual end-of-year data ($act$) and the overload induced by the actual data ($ovr$). Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.9}
@@ -891,10 +860,10 @@ ovr: overload induced by actual data
 		\multicolumn{1}{c|}{} & \multicolumn{3}{c|}{ETS} & \multicolumn{3}{c|}{SAP} & \multicolumn{3}{c|}{ETS-SAA} & \multicolumn{3}{c|}{BESO-SAA} & \multicolumn{3}{c|}{WEK} & \multicolumn{3}{c|}{BESO-DRO} \\ 
 		     & peak & act & ovr & peak & act & ovr & peak & act & ovr & peak & act & ovr & peak & act & ovr & peak & act & ovr \\
 		\hline
-		DC 0 & 120 & 120 & 0 & 120 & 111 & 0 & 119.8 & 117.8 & 0   & 120 & 111 & 0 & 119.8 & 117.8 & 0 & 120 & 111 & 0 \\
-		DC 1 & 423 & 430 & 0 & 482 & 459 & 0 & 441.0 & 438.6 & 0   & 481 & 459 & 0 & 441 & 438.6 & 0 & 481 & 459 & 0 \\
+		DC 0 & 120 & 120 & 0 & 120 & 111 & 0 & 119.8 & 117.8 & 0   & 120 & 111 & 0 & 119.8 & 117.8 & 0   & 120 & 111 & 0 \\
+		DC 1 & 423 & 430 & 0 & 482 & 459 & 0 & 441.0 & 438.6 & 0   & 481 & 459 & 0 & 441.0 & 438.6 & 0   & 481 & 459 & 0 \\
 		DC 2 & 300 & 306 & 6 & 300 & 288 & 0 & 298.8 & 299.8 & 0.8 & 298 & 288 & 0 & 298.8 & 299.8 & 0.8 & 298 & 288 & 0 \\
-		DC 3 & 180 & 167 & 0 & 180 & 165 & 0 & 179.6 & 166.8 & 0   & 165 & 165 & 0 & 179.6 & 166.8 & 0 & 180 & 165 & 0 \\
+		DC 3 & 180 & 167 & 0 & 180 & 165 & 0 & 179.6 & 166.8 & 0   & 165 & 165 & 0 & 179.6 & 166.8 & 0   & 180 & 165 & 0 \\
 		\hline
 	\end{tabular}
 	\caption{DC usage (expected, realized demand, realized overload per method)}
@@ -902,12 +871,9 @@ ovr: overload induced by actual data
 \end{table}
 \endgroup
 
-Finally, we note that Table \ref{table:compETS} shows that including the rental cost makes otherwise identical instances much harder to solve. In fact, the time limit of 3600 CPU seconds was too short to reach optimality, and a duality gap was left in the proposed solutions, a substantial one in the case of the BESO instance.
+The deterministic ETS could not provide a solution robust enough to consistently face the eventual requests to the centers, even though the solution was feasible on the training data. Both ETS-SAA and WEK could feasibly solve the instance, but not on all repetitions, while all bootstrap-based models always provided ultimately feasible solutions, a robustness paid by the higher average costs reported in Table \ref{table:compETS}. 
 
-
-Figure \ref{fig:compDistr75} shows the distributions of the forecasts of the 75 boostset obtained by BESO and by ETS. Note that the BESO distribution, given its MEB foundation, spans a wider range of values than the ETS distribution.
-The wider distribution has an impact on the proposed allocation. We had empirical proof of this when we tested the BESO and ETS solutions on the validation data obtained by the end of the year.
-% — i.e. when we finally received the data for which we were asked to provide a forecast.
+The increased robustness derives from the application of MEB, which samples from a maximum-entropy density under mean-preserving constraints, though $\kappa$ and $\gamma$ also contribute. Figure \ref{fig:compDistr75} shows the distributions of the forecasts of the 75 boostset obtained by BESO and by ETS. Note that the BESO distribution, given its MEB foundation, spans a wider range of values than the ETS distribution.
 
 \begin{figure*}
 	\centering
@@ -918,7 +884,7 @@ The wider distribution has an impact on the proposed allocation. We had empirica
 
 \subsubsection{Artificial instances} \label{Subsub:ArtificialInstances}
 
-The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. 
+The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. We discarded completely synthetic instances because the generator could privilege specific methods. For example, an autoregressive generator would favour our method.
 
 Specifically, we generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the test case. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The specific computing formula, assuming DC are sorted by increasing distances, is:
 
@@ -932,15 +898,15 @@ $
 
 \noindent with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters. Splittable clients were chosen in decreasing request order.
 
-We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameters values and were obtained by means of the matplotlib package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution tat was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
+We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameters values and were obtained by means of the matplotlib package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution that was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
 
 
 \paragraph{Robustness}
 
 The robustification of a solution entails trading cost for robustness. BESO permits to gauge the trade-off by means of its control parameters, the most influential ones being $\kappa$ and $\gamma$ in the case of the allocation problem at hand.
-Figures \ref{fig:robust} and \ref{fig:tot_overloads} show the contrasting effects of increasing their values. Both parameters affect the objective-aware probabilities, by store-level and scenario-level entropy tilting (see Section \ref{Subsec:resampling}) and their increase in value corresponds to an increase in robustness, therefore also to an expected increase in cost.
+Figures \ref{fig:robust} and \ref{fig:tot_overloads} show the contrasting effects of increasing their values, axis label $assgn$ stands for assignment cost. Both parameters affect the objective-aware probabilities, by store-level and scenario-level entropy tilting (see Section \ref{Subsec:resampling}) and their increase in value corresponds to an increase in robustness, therefore also to an expected increase in cost.
 
-The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}b). Both parameters show to be effective, but in the case of this problem the most impactful one is $\kappa$.
+The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}a). Both parameters show to be effective, but in the case of this problem the most impactful one is $\kappa$.
 
 \begin{figure}
 	\FIGURE
@@ -1026,7 +992,7 @@ Conversely, an increase in the available space at the DCs permits to derive less
 
 \paragraph{Computational cost}
 
-Finally, Figure \ref{fig:cputime} shows the impact of different parameter values on the CPU time for the solution. In the case of instances with 50 customers and 5 centers, optimality was always achieved well within the allotted time, and scenario generation required a GPU time (at most 3 seconds) negligible with respect to MILP optimization.
+Finally, Figure \ref{fig:cputime} shows the impact of different parameter values on the CPU time for the solution, axis label $tbdro$ stands for CPU time of BESO-DRO, $nscen$ for number of scenarios. In the case of instances with 50 customers and 5 centers, optimality was always achieved well within the allotted time, and scenario generation required a GPU time (at most 3 seconds) negligible with respect to MILP optimization.
 
 The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 almost doubles the solution time (Figure \ref{fig:cpug}a), and the number of scenarios considered in the bootstrapped set (Figure \ref{fig:cpuns}b).
 
@@ -1081,66 +1047,72 @@ This section reports the absolute values of the various cost functions, which we
 
 \begin{table}[h]
 	\centering
-	\renewcommand{\arraystretch}{1.0}
-	\begin{tabular}{ccccccc}
-		model & bias & MAPE & ME & MAE & MPE & RMSE \\
-		\hline
-		fcast\_50   &-0.27 & 0.09 &-1.02 & 1.63 &-0.05 &  2.12 \\
-		fcast\_avg  & 0.02 & 0.07 & 0.07 & 1.25 & 0.01 &  1.68 \\
-		yar         & 0.36 & 0.34 & 1.36 & 5.86 & 0.07 &  9.75 \\
-		yhw         & 0.63 & 0.34 & 2.41 & 5.99 & 0.13 & 10.59 \\
-		ysvm        & 0.69 & 0.36 & 2.66 & 6.20 & 0.14 & 10.99 \\
-		ylstm       & 0.56 & 0.35 & 2.13 & 6.01 & 0.11 & 10.41 \\
-		ymlp        & 0.47 & 0.36 & 1.79 & 6.26 & 0.09 & 10.60 \\
-		yrf         & 1.50 & 0.44 & 5.73 & 7.79 & 0.31 & 13.54 \\
-		yxgb        & 2.28 & 0.58 & 8.74 &10.12 & 0.49 & 17.05 \\
-		yarima      & 0.44 & 0.34 & 1.67 & 5.80 & 0.09 &  9.77 \\
-		\hline
-	\end{tabular}
+	{\fontsize{11pt}{14pt}\selectfont
+	%\renewcommand{\arraystretch}{0.8}
+		\begin{tabular}{ccccccc}
+			model & bias & MAPE & ME & MAE & MPE & RMSE \\
+			\hline
+			fcast\_50   &-0.27 & 0.09 &-1.02 & 1.63 &-0.05 &  2.12 \\
+			fcast\_avg  & 0.02 & 0.07 & 0.07 & 1.25 & 0.01 &  1.68 \\
+			yar         & 0.36 & 0.34 & 1.36 & 5.86 & 0.07 &  9.75 \\
+			yhw         & 0.63 & 0.34 & 2.41 & 5.99 & 0.13 & 10.59 \\
+			ysvm        & 0.69 & 0.36 & 2.66 & 6.20 & 0.14 & 10.99 \\
+			ylstm       & 0.56 & 0.35 & 2.13 & 6.01 & 0.11 & 10.41 \\
+			ymlp        & 0.47 & 0.36 & 1.79 & 6.26 & 0.09 & 10.60 \\
+			yrf         & 1.50 & 0.44 & 5.73 & 7.79 & 0.31 & 13.54 \\
+			yxgb        & 2.28 & 0.58 & 8.74 &10.12 & 0.49 & 17.05 \\
+			yarima      & 0.44 & 0.34 & 1.67 & 5.80 & 0.09 &  9.77 \\
+			\hline
+		\end{tabular}
+	}
 	\caption{Error costs for the 75 series boostset.}
 	\label{table:app75}
 \end{table}
 
 \begin{table}[h]
 	\centering
-	\renewcommand{\arraystretch}{1.0}
-	\begin{tabular}{ccccccc}
-		model & bias & MAPE & ME & MAE & MPE & RMSE \\
-		\hline
-		fcast\_50   & -0.56 & 0.09 & -1.08 & 1.59 & -0.06 & 2.25  \\
-		fcast\_avg  &  0.02 & 0.07 &  0.05 & 1.18 &  0.01 & 1.65  \\
-		yar         & -0.59 & 0.25 & -1.13 & 4.36 & -0.07 & 6.31  \\
-		yhw         & -0.13 & 0.24 & -0.26 & 4.33 & -0.02 & 6.39  \\
-		ysvm        & -0.06 & 0.24 & -0.11 & 4.18 & -0.01 & 6.39  \\
-		ylstm       & -0.30 & 0.24 & -0.58 & 4.15 & -0.04 & 6.34  \\
-		ymlp        & -0.47 & 0.24 & -0.90 & 4.22 & -0.05 & 5.99  \\
-		yrf         &  1.27 & 0.28 &  2.44 & 5.01 &  0.14 & 7.48  \\
-		yxgb        &  2.52 & 0.38 &  4.85 & 6.52 &  0.28 & 9.46  \\
-		yarima      & -0.40 & 0.25 & -0.76 & 4.44 & -0.05 & 6.83  \\
-		\hline
-	\end{tabular}
+	{\fontsize{11pt}{14pt}\selectfont
+	%\renewcommand{\arraystretch}{0.8}
+		\begin{tabular}{ccccccc}
+			model & bias & MAPE & ME & MAE & MPE & RMSE \\
+			\hline
+			fcast\_50   & -0.56 & 0.09 & -1.08 & 1.59 & -0.06 & 2.25  \\
+			fcast\_avg  &  0.02 & 0.07 &  0.05 & 1.18 &  0.01 & 1.65  \\
+			yar         & -0.59 & 0.25 & -1.13 & 4.36 & -0.07 & 6.31  \\
+			yhw         & -0.13 & 0.24 & -0.26 & 4.33 & -0.02 & 6.39  \\
+			ysvm        & -0.06 & 0.24 & -0.11 & 4.18 & -0.01 & 6.39  \\
+			ylstm       & -0.30 & 0.24 & -0.58 & 4.15 & -0.04 & 6.34  \\
+			ymlp        & -0.47 & 0.24 & -0.90 & 4.22 & -0.05 & 5.99  \\
+			yrf         &  1.27 & 0.28 &  2.44 & 5.01 &  0.14 & 7.48  \\
+			yxgb        &  2.52 & 0.38 &  4.85 & 6.52 &  0.28 & 9.46  \\
+			yarima      & -0.40 & 0.25 & -0.76 & 4.44 & -0.05 & 6.83  \\
+			\hline
+		\end{tabular}
+	}
 	\caption{Error costs for the 125 series boostset.}
 	\label{table:app125}
 \end{table}
 
 \begin{table}[h]
 	\centering
-	\renewcommand{\arraystretch}{1.0}
-	\begin{tabular}{ccccccc}
-		model & bias & MAPE & ME & MAE & MPE & RMSE \\
-		\hline
-		fcast\_50  & -0.04 & 0.07 & -0.07 & 1.22 & 0     & 1.51 \\
-		fcast\_avg & 0.99  & 0.12 & 1.90  & 2.04 & 0.12  & 2.76 \\
-		yar        & -0.22 & 0.35 & -0.42 & 5.84 & -0.03 & 7.64 \\
-		yhw        & 0.25  & 0.34 & 0.48  & 5.75 & 0.02  & 7.90 \\
-		ysvm       & 0.30  & 0.33 & 0.58  & 5.66 & 0.03  & 7.76 \\
-		ylstm      & 0.10  & 0.34 & 0.20  & 5.76 & 0     & 7.74 \\
-		ymlp       & -0.19 & 0.34 & -0.36 & 5.69 & -0.02 & 7.57 \\
-		yrf        & 1.72  & 0.37 & 3.31  & 6.39 & 0.18  & 9.66 \\
-		yxgb       & 3.01  & 0.46 & 5.78  & 7.96 & 0.33  & 11.83\\
-		yarima     & -0.04 & 0.34 & -0.08 & 5.69 & -0.01 & 7.63 \\
-		\hline
-	\end{tabular}
+	{\fontsize{11pt}{14pt}\selectfont
+	%\renewcommand{\arraystretch}{0.8}
+		\begin{tabular}{ccccccc}
+			model & bias & MAPE & ME & MAE & MPE & RMSE \\
+			\hline
+			fcast\_50  & -0.04 & 0.07 & -0.07 & 1.22 & 0     & 1.51 \\
+			fcast\_avg & 0.99  & 0.12 & 1.90  & 2.04 & 0.12  & 2.76 \\
+			yar        & -0.22 & 0.35 & -0.42 & 5.84 & -0.03 & 7.64 \\
+			yhw        & 0.25  & 0.34 & 0.48  & 5.75 & 0.02  & 7.90 \\
+			ysvm       & 0.30  & 0.33 & 0.58  & 5.66 & 0.03  & 7.76 \\
+			ylstm      & 0.10  & 0.34 & 0.20  & 5.76 & 0     & 7.74 \\
+			ymlp       & -0.19 & 0.34 & -0.36 & 5.69 & -0.02 & 7.57 \\
+			yrf        & 1.72  & 0.37 & 3.31  & 6.39 & 0.18  & 9.66 \\
+			yxgb       & 3.01  & 0.46 & 5.78  & 7.96 & 0.33  & 11.83\\
+			yarima     & -0.04 & 0.34 & -0.08 & 5.69 & -0.01 & 7.63 \\
+			\hline
+		\end{tabular}
+	}
 	\caption{Error costs for the 175 series boostset.}
 	\label{table:app175}
 \end{table}
@@ -1283,9 +1255,7 @@ and $x^\star$ is optimal for BESO-DRO if and only if there exist $z^\star$ and $
 \end{proposition}
 \begin{proof}
 Fix $x\in X$ and let $Y(x)=\prod_{s\in S}Y(x,\tau^s)$. For fixed $(x,y)$ the smallest feasible $z$ equals $\max_{k\in K}\{h(x)+\sum_{s}w_{ks}r_s(y_s)\}$, so the optimal value of \eqref{eq:dro-ext} with $x$ fixed is
-\[
-G(x)=\min_{y\in Y(x)}\ \max_{k\in K}\Bigl\{h(x)+\sum_{s\in S}w_{ks}\,r_s(y_s)\Bigr\}.
-\]
+$ G(x)=\min_{y\in Y(x)}\ \max_{k\in K}\Bigl\{h(x)+\sum_{s\in S}w_{ks}\,r_s(y_s)\Bigr\} $.
 For any $y\in Y(x)$ we have $r_s(y_s)\ge Q(x,\tau^s)$ for every $s$; since $w_{ks}\ge 0$, each term in the maximum is at least $C_k(x)$, hence $G(x)\ge\max_{k}C_k(x)$. 
 
 Conversely, choose $y_s^\star(x)\in\arg\min\{r_s(y):y\in Y(x,\tau^s)\}$ for each $s$. This choice does not depend on $k$, and with it every term equals $C_k(x)$ simultaneously, so $G(x)\le\max_k C_k(x)$. Therefore $G(x)=\max_k C_k(x)=\Psi_{m,d}(x)$ by Proposition~\ref{prop:supmax} and minimizing over $x\in X$ gives equal optimal values.
@@ -1341,11 +1311,11 @@ Fix $m$, and construct each resample of size $d$ from the first $d$ draws of an 
 \begin{proof}
 By the strong law of large numbers, $w_{ks}^{(d)}\to p_s^{\mathrm{OA}}$ almost surely, simultaneously for all $k\in K$ and $s\in S$.
 Consequently, for every $x\in X$,
-\[
+$
 \Psi_{m,d}(x) =\max_{k\in K}\sum_{s\in S}w_{ks}^{(d)}c(x,\tau^s)
 \longrightarrow
 \sum_{s\in S}p_s^{\mathrm{OA}}c(x,\tau^s) =\Phi(x).
-\]
+$
 Since $X$ is finite, taking minima preserves convergence, giving $z_{m,d}\to z_{\mathrm{SAA}}$ almost surely.
 \end{proof}
 
@@ -1353,9 +1323,7 @@ Since $X$ is finite, taking minima preserves convergence, giving $z_{m,d}\to z_{
 Assume $p_s^{\mathrm{OA}}>0$ for every $s\in S$.
 Fix $d\ge1$, and let $\mathcal U_{m,d}$ be generated by the first $m$ independent resamples, each consisting of $d$ independent draws with probabilities $p^{\mathrm{OA}}$.
 Then, almost surely,
-\[
-z_{m,d}\longrightarrow z_{\mathrm{rob}} =\min_{x\in X}\max_{s\in S}c(x,\tau^s) \qquad\text{as }m\to\infty.
-\]
+$ z_{m,d}\longrightarrow z_{\mathrm{rob}} =\min_{x\in X}\max_{s\in S}c(x,\tau^s) \qquad\text{as }m\to\infty. $
 \end{proposition}
 
 \begin{proof}
@@ -1385,10 +1353,10 @@ in nondecreasing order and $u_j^{(1)}\le\dots\le u_j^{(n)}$ their standardized
 values, with $u_j^{(r)}=0$ for all $r$ if $\sigma_j=0$. Here $\sigma_j^2$ is the
 variance with divisor $n$. The sampling probabilities and their distribution
 function are
-\[
+$
 \pi_j^{(r)}(\beta)=\frac{e^{\beta u_j^{(r)}}}{\sum_{t=1}^{n}e^{\beta u_j^{(t)}}},
 \qquad F_j(r;\beta)=\sum_{t\le r}\pi_j^{(t)}(\beta).
-\]
+$
 To compare different values of $\kappa$, we couple the tilted pools through
 common random numbers. Let $v_j^s$, $j\in J$, $s\in S$, be independent random
 variables uniformly distributed on $(0,1)$, and set
@@ -1455,9 +1423,7 @@ In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, allocation cost
 	both the SAA objective $\Phi(x)$ and the DRO objective $\Psi_{m,d}(x)$ lie in
 	$[c(x,\rho^{\min}),\,c(x,\rho^{\max})]$. Moreover, almost surely there exists
 	$\bar\kappa$ such that, for all $\kappa\ge\bar\kappa$,
-	\[
-	z_{SAA}(\kappa)=z_{m,d}(\kappa)=\min_{x\in X}c(x,\rho^{\max}).
-	\]
+	$ z_{SAA}(\kappa)=z_{m,d}(\kappa)=\min_{x\in X}c(x,\rho^{\max}) $.
 \end{proposition}
 
 \begin{proof}{Proof.}
@@ -1478,66 +1444,56 @@ pool, which by Proposition~\ref{prop:box} is never more costly than the upper
 corner of the box. Symmetrically, as $\kappa\to 0$ both values approach
 $\min_{x\in X}c(x,\rho^{\min})$.
 
-For the next result, let $\Omega=\{1,\dots,n\}^{|J|}$ collect the choices of
-one replicate per store, let $P_0$ be the uniform distribution on $\Omega$, let
-$P_\beta=\bigotimes_{j\in J}\pi_j(\beta)$, and let
-$V(\omega)=\sum_{j\in J}u_j^{(\omega_j)}$, with replicates indexed as in the sorted
-order above.
+%For the next result, let $\Omega=\{1,\dots,n\}^{|J|}$ collect the choices of one replicate per store, let $P_0$ be the uniform distribution on $\Omega$, let $P_\beta=\bigotimes_{j\in J}\pi_j(\beta)$, and let
+%$V(\omega)=\sum_{j\in J}u_j^{(\omega_j)}$, with replicates indexed as in the sorted
+%order above.
 
-\begin{proposition}[Kullback--Leibler characterization]
-	\label{prop:kl}
-	For $\kappa\ge 1$, $P_\beta$ is the unique distribution maximizing
-	$\mathbb{E}_G[V]$ within the ball
-	\[
-	\{G:\ D_{KL}(G\,\|\,P_0)\le\eta(\beta)\},
-	\]
-	where $G$ ranges over the distributions on $\Omega$ and
-	\[
-	\eta(\beta)=D_{KL}(P_\beta\,\|\,P_0)
-	=\sum_{j\in J}D_{KL}\big(\pi_j(\beta)\,\|\,\mathrm{Unif}\{1,\dots,n\}\big).
-	\]
-	The radius $\eta$ is nondecreasing in $\beta\ge 0$.
-\end{proposition}
+%\begin{proposition}[Relative entropy characterization]
+%	\label{prop:kl}
+%	For $\kappa\ge 1$, $P_\beta$ is the unique distribution maximizing
+%	$\mathbb{E}_G[V]$ within the ball
+%	$ \{G:\ D_{KL}(G\,\|\,P_0)\le\eta(\beta)\} $ ,
+%	where $G$ ranges over the distributions on $\Omega$ and
+%	$ \eta(\beta)=D_{KL}(P_\beta\,\|\,P_0)
+%	  =\sum_{j\in J}D_{KL}\big(\pi_j(\beta)\,\|\,\mathrm{Unif}\{1,\dots,n\}\big).
+%	$
+%	The radius $\eta$ is nondecreasing in $\beta\ge 0$.
+%\end{proposition}
+%
+%\begin{proof}{Proof.}
+%	For $\beta=0$ the ball reduces to $\{P_0\}$. Let $\beta>0$ and
+%	$\Lambda(\beta)=\ln\mathbb{E}_{P_0}[e^{\beta V}]$, so that
+%	$P_\beta(\omega)=P_0(\omega)e^{\beta V(\omega)-\Lambda(\beta)}$. For any $G$,
+%	$
+%	D_{KL}(G\,\|\,P_\beta)
+%	=D_{KL}(G\,\|\,P_0)-\beta\,\mathbb{E}_G[V]+\Lambda(\beta)\ge 0 .
+%	$
+%	Setting $G=P_\beta$ gives
+%	$\eta(\beta)=\beta\,\mathbb{E}_{P_\beta}[V]-\Lambda(\beta)$. Hence, if
+%	$D_{KL}(G\,\|\,P_0)\le\eta(\beta)$,
+%	$
+%	\beta\big(\mathbb{E}_{P_\beta}[V]-\mathbb{E}_G[V]\big)
+%	\ge D_{KL}(G\,\|\,P_\beta)\ge 0,
+%	$
+%	and equality of the two expectations forces $G=P_\beta$. The additive form of
+%	$\eta$ follows from the product structure of $P_\beta$ and $P_0$. Finally,
+%	$\eta'(\beta)=\beta\,\Lambda''(\beta)=\beta\,\mathrm{Var}_{P_\beta}(V)\ge 0$.
+%	%\Halmos
+%\end{proof}
+%
+%Proposition~\ref{prop:kl} links $\kappa$ to the $\phi$-divergence ambiguity sets of Ben-Tal et al. (2013). The worst case it describes is that of the total standardized demand, not of the recourse cost, and it concerns the sampling distribution rather than the finite pool drawn from it.
 
-\begin{proof}{Proof.}
-	For $\beta=0$ the ball reduces to $\{P_0\}$. Let $\beta>0$ and
-	$\Lambda(\beta)=\ln\mathbb{E}_{P_0}[e^{\beta V}]$, so that
-	$P_\beta(\omega)=P_0(\omega)e^{\beta V(\omega)-\Lambda(\beta)}$. For any $G$,
-	\[
-	D_{KL}(G\,\|\,P_\beta)
-	=D_{KL}(G\,\|\,P_0)-\beta\,\mathbb{E}_G[V]+\Lambda(\beta)\ge 0 .
-	\]
-	Setting $G=P_\beta$ gives
-	$\eta(\beta)=\beta\,\mathbb{E}_{P_\beta}[V]-\Lambda(\beta)$. Hence, if
-	$D_{KL}(G\,\|\,P_0)\le\eta(\beta)$,
-	\[
-	\beta\big(\mathbb{E}_{P_\beta}[V]-\mathbb{E}_G[V]\big)
-	\ge D_{KL}(G\,\|\,P_\beta)\ge 0,
-	\]
-	and equality of the two expectations forces $G=P_\beta$. The additive form of
-	$\eta$ follows from the product structure of $P_\beta$ and $P_0$. Finally,
-	$\eta'(\beta)=\beta\,\Lambda''(\beta)=\beta\,\mathrm{Var}_{P_\beta}(V)\ge 0$.
-	\Halmos
-\end{proof}
-
-Proposition~\ref{prop:kl} links $\kappa$ to the $\phi$-divergence ambiguity sets
-of Ben-Tal et al. (2013). The worst case it describes is that of the total
-standardized demand, not of the recourse cost, and it concerns the sampling
-distribution rather than the finite pool drawn from it.
-
-\begin{remark}[Calibration of $\kappa$]
-	Let $J^+=\{j\in J:\sigma_j>0\}$ and
-	$\Lambda_j(\beta)=\ln\big(\frac1n\sum_r e^{\beta u_j^{(r)}}\big)$. For
-	$j\in J^+$, $\Lambda_j'(0)=0$, $\Lambda_j''(0)=1$ and
-	$\Lambda_j'''(0)=\zeta_j$, the skewness of the forecasts of store $j$.
-	Consequently, as $\beta\to 0$, the mean of the tilted distribution of store $j$ exceeds the untilted mean by
-	\[
-	\sigma_j\Big(\beta+\tfrac12\zeta_j\beta^2+O(\beta^3)\Big),
-	\]
-	and $\eta(\beta)=\tfrac12|J^+|\beta^2+O(\beta^3)$. For a given $\kappa$, the
-	radius therefore grows with the number of stores; keeping it approximately
-	constant across instance sizes requires $\beta$ of order $|J^+|^{-1/2}$.
-\end{remark}
+%\begin{remark}[Calibration of $\kappa$]
+%	Let $J^+=\{j\in J:\sigma_j>0\}$ and
+%	$\Lambda_j(\beta)=\ln\big(\frac1n\sum_r e^{\beta u_j^{(r)}}\big)$. For
+%	$j\in J^+$, $\Lambda_j'(0)=0$, $\Lambda_j''(0)=1$ and
+%	$\Lambda_j'''(0)=\zeta_j$, the skewness of the forecasts of store $j$.
+%	Consequently, as $\beta\to 0$, the mean of the tilted distribution of store $j$ exceeds the untilted mean by
+%	$ \sigma_j\Big(\beta+\tfrac12\zeta_j\beta^2+O(\beta^3)\Big) $
+%	and $\eta(\beta)=\tfrac12|J^+|\beta^2+O(\beta^3)$. For a given $\kappa$, the
+%	radius therefore grows with the number of stores; keeping it approximately
+%	constant across instance sizes requires $\beta$ of order $|J^+|^{-1/2}$.
+%\end{remark}
 
 % Reference to add:
 % Soyster AL (1973) Convex programming with set-inclusive constraints and
