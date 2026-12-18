@@ -882,6 +882,8 @@ The increased robustness derives from the application of MEB, which samples from
 	\label{fig:compDistr75}
 \end{figure*}
 
+To avoid restricting the comparison to a single instance, we conducted a rolling-origin evaluation using our real-world data. Starting with 36 months on the prewhitened series, we obtained 10 instances by forecasting three months ahead and recoloring the forecast, then advancing the origin one month at a time. While the resulting series overlap and are not independent, the prewhitening limits the correlation. The results are consistent with those in Tables \ref{table:compETS} and \ref{table:resETS} in that the ETS method proposes an infeasible solution in month 7 once on the 5 runs, while all the other methods remain feasible until the final month already reported.
+
 \subsubsection{Artificial instances} \label{Subsub:ArtificialInstances}
 
 The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. We discarded completely synthetic instances because the generator could privilege specific methods. For example, an autoregressive generator would favour our method.
