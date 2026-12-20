@@ -364,7 +364,13 @@ iv) {\em Continuous-valued pseudo-series}: generates values not restricted to th
 v) {\em Maximum entropy principle}: constructs a density by maximizing entropy under specified empirical constraints;
 vi) {\em Flexibility}: can be applied to stationary and nonstationary series without mandatory detrending or differencing, with inferential validity depending on the setting.
 
-The Maximum Entropy Bootstrap (MEB) introduced by \cite{Vinod2004} is not a parametric entropy–maximization model, but a multi–step resampling algorithm specifically designed for short and non–stationary time series. For clarity, we summarize the essential components of the classical MEB procedure \cite{VL09}:
+Two features of a series determine how widely its MEB replicates are spread. The first is its length $T$. The maximum entropy density assigns probability $1/T$ to each interval between consecutive order statistics, and the $k$-th sorted uniform draw deviates from the corresponding observation by roughly the sampling error of that quantile, which is proportional to $1/\sqrt{T}$.
+
+Shorter series thus yield more widely spread replicates and, after refitting, more widely spread forecasts. The second feature is the dispersion of the observed values, to which the spread is proportional. MEB responds to this dispersion whatever its source: a smooth trend and a noisy level with the same range receive comparable perturbations. Only the tail extension, which is based on a trimmed mean of $|x_t-x_{t-1}|$, responds to noise as such. This is one reason to apply MEB to prewhitened series, as we do in Section \ref{Subsec:predictive}, since dispersion on the remaining series reflects the still unmodelled innovations.
+
+Because MEB preserves the rank ordering and the mean, a bias or a structural break is reproduced in every replicate instead of showing up as a wider spread. The scenario pool therefore widens with parameter uncertainty, which grows as a series becomes shorter or noisier. It does not widen in response to bias, and it does not represent the innovation noise of the forecast period. Proposition \ref{prop:pippo} in Appendix~C shows how such a widening propagates to the optimal values.
+
+The Maximum Entropy Bootstrap (MEB) introduced by \cite{Vinod2004} is a multi–step resampling algorithm specifically designed for short and non–stationary time series, not a parametric entropy–maximization model. For clarity, we summarize the essential components of the classical MEB procedure \cite{VL09}:
 
 \begin{enumerate}
     \item construction of order statistics and interval endpoints;
@@ -695,7 +701,7 @@ The reliability of the forecasts of the demand time series need to be assessed b
 The objective of the predictive module is to forecast demand for each store, asking for a point forecast three months ahead.
 The available data in our use case consists of prewhitened time series for each of the 52 stores. Each series contains 45 values corresponding to four years of monthly data on relevant requests for each store, missing the last three months. The values for the subsequent three months are available for testing only, and are to be forecast.
 
-    The core approach set out in this paper is based on the bootstrap method of Section \ref{Sec:BESOtheory}. The untilted results obtained using this method were validated against those obtained using several alternative forecasting algorithms: autoregressive, SARIMAX, Holt-Winters, MLP, RNN (LSTM), SVM, Random Forest and Gradient Boosting (XGBoost). The relevant hyperparameters were determined by means of the Optuna package \citep{optuna19}.
+The core approach set out in this paper is based on the bootstrap method of Section \ref{Sec:BESOtheory}. The untilted results obtained using this method were validated against those obtained using several alternative forecasting algorithms: autoregressive, SARIMAX, Holt-Winters, MLP, RNN (LSTM), SVM, Random Forest and Gradient Boosting (XGBoost). The relevant hyperparameters were determined by means of the Optuna package \citep{optuna19}.
 
 We tested bootstrap forecasting with the following settings: 
 1) the bootstrap sets contained 75, 125 or 175 series; 
@@ -817,26 +823,26 @@ The {\it ETS realization} was obtained using a parametric method which assumed a
 
 Given these input data, we ran experiments first to assess the effectiveness of each model on the use case data, then we study the impact of the variation of the remaining sets of parameters of the formulation, i.e., cardinality of the boostsets, number of splittable stores, and assumptions on inventory costs. These test reports on the sensitivity of the solution to variations in the instance coefficients. Appendix B of the Electronic Companion provides an initial study of the fitness landscape for the split-assignment problem, using a set of artificial benchmark instances.
 
-All reported tests were run on the machine detailed at the beginning of the Section, all control parameters were identified by the Optuna package \citep{optuna19} and optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
+All reported tests were run on the machine detailed at the beginning of the Section, all control parameters were identified by the Optuna package \citep{optuna19} on the training data using as objective the cost function of the model under study. Optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
 
 \subsubsection{Test case solution}
 
-Table \ref{table:compETS} presents a comparison of different models on the use case instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and an SAA working on scenarios obtained from the ETS forecasts as describes at the beginning of the section; the last two columns compares two DRO approaches, BESO-DRO and WEK. Data refer to averages over 5 runs for all nondeterministic methods.
+Table \ref{table:compETS} presents a comparison of different models on the use case instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and an SAA working on scenarios obtained from the ETS forecasts as describes at the beginning of the section; the last two columns compares two DRO approaches, BESO-DRO and WEK, run wth $n=75$ and $\theta=1.0$. Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.8}
 \begin{table}
 	\centering
 	\begin{tabular}{l|cccccc|}
-		                  &  ETS  &    SAP   & BESO-SAA &  ETS-SAA & BESO-DRO  & WEK  \\
-		\hline
-		Assign. Cost      & 19769 & 20604    & 20529.78 & 19918.27 &  20543.12 & 19990.33\\
-		Optimality gap\%  &    0  &    0     & 0        &  0       & 0         & 0\\
-		Infeasibilities   &    0  &    0     & 0        &  0       & 0         & 0\\
-        num.variables   &   468 &    468   & 19708    & 19708    &  19709    & 19784\\
-        num.constraints &   316 &    316   & 19852    & 19852    &  19952    & 25477\\
-        num.non zeros   &  1092 &    1092  & 66508    & 66508    & 255451.2  & 662683\\
-		t.Cpu             & 10.37 &    10.17 & 101.97   &   155.87 &    114.08 & 183.46\\
+ 		                  &  ETS  &    SAP   &  ETS-SAA & BESO-SAA & WEK     & BESO-DRO  \\
+		\hline                                                     
+		Assign. Cost      & 19769 & 20604    & 19918.27 & 20529.78 & 19990.33&  20543.12 \\
+		Optimality gap\%  &    0  &    0     &  0       & 0        & 0       & 0         \\
+		Infeasibilities   &    0  &    0     &  0       & 0        & 0       & 0         \\
+		num.variables     &   468 &    468   & 19708    & 19708    & 19784   &  19709    \\
+		num.constraints   &   316 &    316   & 19852    & 19852    & 25477   &  19952    \\
+		num.non zeros     &  1092 &    1092  & 66508    & 66508    & 662683  & 255451.2  \\
+		t.Cpu             & 10.37 &    10.17 &   155.87 & 101.97   & 183.46  &    114.08 \\
 		\hline
 	\end{tabular}
 	\caption{Solution and model data on the use case instance and 75 bootstrap set}
@@ -848,7 +854,7 @@ The models of the pairs ETS / SAP and BESO-SAA / ETS-SAA have the same structure
 
 The results for the optimality gap and infeasibilities refer to the application of the models to the training data, where all models obtained solutions that could accommodate all requests. The smaller deterministic models were solved fastest, the SAA models were slower on average and the DRO ones took the longest. The bootstrap-based stochastic models were consistently faster than their respective counterparts. BESO-DRO, which has an additional column ($z$) and 100 extra constraints, is only slightly slower than BESO-SAA, but faster than WEK, which has a denser constraint matrix and more constraints.
 
-Table \ref{table:resETS} presents the results for the use case instance provided by the alternative methods. For each of the four available centers and for each method, it shows the expected peak delivery from the DC ($exp$), the true delivery computed by applying the optimized solution to the actual end-of-year data ($act$) and the overload induced by the actual data ($ovr$). Data refer to averages over 5 runs for all nondeterministic methods.
+Table \ref{table:resETS} presents the results for the use case instance provided by the alternative methods. For each of the four available centers and for each method, it shows the expected peak delivery from the DC ($peak$), the true delivery computed by applying the optimized solution to the actual end-of-year data ($act$) and the overload induced by the actual data ($ovr$). Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.9}
@@ -871,7 +877,7 @@ Table \ref{table:resETS} presents the results for the use case instance provided
 \end{table}
 \endgroup
 
-The deterministic ETS could not provide a solution robust enough to consistently face the eventual requests to the centers, even though the solution was feasible on the training data. Both ETS-SAA and WEK could feasibly solve the instance, but not on all repetitions, while all bootstrap-based models always provided ultimately feasible solutions, a robustness paid by the higher average costs reported in Table \ref{table:compETS}. 
+The deterministic ETS could not provide a solution robust enough to consistently face the eventual requests to the centers, even though the solution was feasible on the training data. Both ETS-SAA and WEK could feasibly solve the instance, but not on all repetitions, while all bootstrap-based models always provided  solutions with no overload on realized demand, a robustness paid by the higher average costs reported in Table \ref{table:compETS}. 
 
 The increased robustness derives from the application of MEB, which samples from a maximum-entropy density under mean-preserving constraints, though $\kappa$ and $\gamma$ also contribute. Figure \ref{fig:compDistr75} shows the distributions of the forecasts of the 75 boostset obtained by BESO and by ETS. Note that the BESO distribution, given its MEB foundation, spans a wider range of values than the ETS distribution.
 
@@ -882,11 +888,11 @@ The increased robustness derives from the application of MEB, which samples from
 	\label{fig:compDistr75}
 \end{figure*}
 
-To avoid restricting the comparison to a single instance, we conducted a rolling-origin evaluation using our real-world data. Starting with 36 months on the prewhitened series, we obtained 10 instances by forecasting three months ahead and recoloring the forecast, then advancing the origin one month at a time. While the resulting series overlap and are not independent, the prewhitening limits the correlation. The results are consistent with those in Tables \ref{table:compETS} and \ref{table:resETS} in that the ETS method proposes an infeasible solution in month 7 once on the 5 runs, while all the other methods remain feasible until the final month already reported.
+To avoid restricting the comparison to a single instance, we conducted a rolling-origin evaluation using our real-world data. Starting with 36 months on the prewhitened series, we obtained 10 instances by forecasting three months ahead and recoloring the forecast, then advancing the origin one month at a time. While the resulting series overlap and are not independent, the prewhitening limits the correlation as a side-effect of the reduction of serial dependence within a series. The results are consistent with those in Tables \ref{table:compETS} and \ref{table:resETS} in that the ETS method proposes an infeasible solution in month 7, while all the other methods remain feasible until overloading the final month, as already reported.
 
 \subsubsection{Artificial instances} \label{Subsub:ArtificialInstances}
 
-The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. We discarded completely synthetic instances because the generator could privilege specific methods. For example, an autoregressive generator would favour our method.
+The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. The artificial instances vary only network structure (distances, capacities, splits), while demand series are always real, so the forecasting module is never tested on data from our own generator because the generator could privilege specific methods. 
 
 Specifically, we generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the test case. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The specific computing formula, assuming DC are sorted by increasing distances, is:
 
@@ -908,7 +914,7 @@ We used a baseline configuration similar to the usecase one, with 50 customers, 
 The robustification of a solution entails trading cost for robustness. BESO permits to gauge the trade-off by means of its control parameters, the most influential ones being $\kappa$ and $\gamma$ in the case of the allocation problem at hand.
 Figures \ref{fig:robust} and \ref{fig:tot_overloads} show the contrasting effects of increasing their values, axis label $assgn$ stands for assignment cost. Both parameters affect the objective-aware probabilities, by store-level and scenario-level entropy tilting (see Section \ref{Subsec:resampling}) and their increase in value corresponds to an increase in robustness, therefore also to an expected increase in cost.
 
-The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}a). Both parameters show to be effective, but in the case of this problem the most impactful one is $\kappa$.
+The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}a). Both parameters show to be effective, but in the case of this problem the most impactful one on overload is $\kappa$ impactful, even though $\gamma$ moves cost more being directly related with downstream optimization cost.
 
 \begin{figure}
 	\FIGURE
@@ -957,7 +963,7 @@ The two figures confirm this expectation. An increase of $\kappa$ entails a mono
 
 \paragraph{Instance structure} 
 
-A further observation about robustness, Figure \ref{fig:bover} shows the average number of DCs (over 5) that resulted to be overloaded by increasing the number of splittable customers. This is the most significant structural parameter with respect to eventual feasibility, an increase in the number of splittable customers would require a parameter setting different from that optimized in the single service case.
+A further observation about robustness, Figure \ref{fig:bover} shows the average number of DCs (over 5) that resulted to be overloaded by increasing the number of splittable customers, plotting the average number of centers eventually overloaded ($true\_overloads$) against the number of splittable customers ($b$). This is the most significant structural parameter with respect to eventual feasibility, an increase in the number of splittable customers would require a parameter setting different from that optimized in the single service case.
 
 \begin{figure*}
 	\centering
@@ -966,9 +972,9 @@ A further observation about robustness, Figure \ref{fig:bover} shows the average
 	\label{fig:bover}
 \end{figure*}
 
-When we turn to consider the impact on cost of the instance features, we see that the two most important ones are the number of splittable customers and the space available at the DCs.
+When we turn to consider the impact on cost of the instance features, we see that the two most important ones are the number of splittable customers and the space available at the DCs, measured as number of storable pallets.
 As for the first, an increase in the number of splits entails an increase in the number of used arcs, therefore the allocation cost increases (Figure \ref{fig:allb}a). This increase would be mitigated when actual multiple delivery routes were computed, a feature we do not consider in our model.
-Conversely, an increase in the available space at the DCs permits to derive less expensive solutions, as it permits to allocate more customers to their nearer centers.
+Conversely, an increase in the available space at the DCs permits to derive less expensive solutions, as it permits to allocate more customers to their nearer centers (Figure \ref{fig:alldispf}b, where $totdispfact$ is the factor computed as total space availability / total requests).
 
 \begin{figure}
 	\FIGURE
