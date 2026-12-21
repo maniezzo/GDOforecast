@@ -114,8 +114,25 @@ University of Bologna, \EMAIL{vittorio.maniezzo@unibo.it}}
 
 %\abstract{
 \ABSTRACT{
-We propose a data‑driven robust optimization framework for logistics, where bootstrapped forecasts define the ambiguity set to achieve improved worst‑case performance.\
-We introduce the Bootstrap Enhanced Scenario Optimization (BESO) framework, a novel methodology for prescriptive analytics under uncertainty. BESO addresses the challenge of generating reliable demand scenarios from volatile, short, and non-stationary time series data. The core innovation lies in delegating the modeling of uncertainties to the Maximum Entropy Bootstrap (MEB) integrated with bagging, a technique that preserves the complex autocorrelation structure of empirical time series forecasts, enabling the generation of statistically coherent scenarios. We further extend MEB through an objective-augmented formulation that incorporates downstream recourse elements into the resampling mechanism. These statistically rich scenarios are then integrated into a deterministic equivalent model to derive accountable and optimized prescriptions. We demonstrate the framework's power using a real-world case study in tactical inventory allocation. Our findings, also validated against an extensive set of artificial benchmark instances, demonstrate the effectiveness of MEB-enhanced forecasting in optimization. BESO establishes a new, generalizable paradigm for robust decision-making derived from noisy univariate data series.}
+Many operational decisions must be taken before demand is known, on the basis of short
+demand histories affected by trend, seasonality or structural change. We propose Bootstrap
+Enhanced Scenario Optimization (BESO), a framework that turns such series into the scenario
+pool of a stochastic or distributionally robust program. A forecasting model is refitted on
+maximum entropy bootstrap replicates of each series, which retain the rank ordering of the
+observations without requiring stationarity, and the resulting forecasts become the
+scenarios. Two exponential tilts let demand levels and an inexpensive proxy of downstream
+cost shape the composition and the weights of the pool. The same pool supports a weighted
+sample average approximation and a distributionally robust model. Its ambiguity set, the
+convex hull of resampled scenario distributions, requires no choice of metric and adds only
+one constraint per resampled distribution. We characterize how the resampling and tilting
+parameters govern conservativeness. We also show that unbiased but more uncertain inputs
+lead to more conservative prescriptions. In a store-to-distribution-center allocation
+problem based on company data, BESO prescriptions absorbed the realized peak-season demand
+in every run, at about 3\% higher cost, whereas deterministic, Gaussian-scenario and
+Wasserstein benchmarks did not always do so. Artificial instances confirm that a single
+interpretable parameter trades cost for robustness. For managers, BESO makes the price of
+protection explicit and adjustable, using only the short histories and forecasting models
+that companies already have.}
 
 \FUNDING{This research was supported by [grant number, funding agency].}
 % Keywords
@@ -823,11 +840,11 @@ The {\it ETS realization} was obtained using a parametric method which assumed a
 
 Given these input data, we ran experiments first to assess the effectiveness of each model on the use case data, then we study the impact of the variation of the remaining sets of parameters of the formulation, i.e., cardinality of the boostsets, number of splittable stores, and assumptions on inventory costs. These test reports on the sensitivity of the solution to variations in the instance coefficients. Appendix B of the Electronic Companion provides an initial study of the fitness landscape for the split-assignment problem, using a set of artificial benchmark instances.
 
-All reported tests were run on the machine detailed at the beginning of the Section, all control parameters were identified by the Optuna package \citep{optuna19} on the training data using as objective the cost function of the model under study. Optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
+All reported experiments were conducted on the machine described at the beginning of this section. Every model parameters, not only BESO's, were determined using Optuna \citep{optuna19} on the training data, minimizing the corresponding model's cost function, including its lexicographic penalty for infeasibilities. Optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
 
 \subsubsection{Test case solution}
 
-Table \ref{table:compETS} presents a comparison of different models on the use case instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and an SAA working on scenarios obtained from the ETS forecasts as describes at the beginning of the section; the last two columns compares two DRO approaches, BESO-DRO and WEK, run wth $n=75$ and $\theta=1.0$. Data refer to averages over 5 runs for all nondeterministic methods.
+Table \ref{table:compETS} presents a comparison of different models on the use case instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, ETS-SAA and an BESO-SAA working on scenarios obtained from the ETS forecasts as described at the beginning of the section; the last two columns compare two DRO approaches, BESO-DRO and WEK, run with $n=75$ and $\theta=1.0$. Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.8}
@@ -850,7 +867,7 @@ Table \ref{table:compETS} presents a comparison of different models on the use c
 \end{table}
 \endgroup
 
-The models of the pairs ETS / SAP and BESO-SAA / ETS-SAA have the same structure and consequently the same dimensions, they differentiate only in the value of the forecasted parameters. BESO-DRO has different number of nonzeros because of the resampling step, a different random seed changes its constraint matrix or nonzero count, while the number of rows and columns stays fixed.
+The models of the pairs ETS / SAP and BESO-SAA / ETS-SAA have the same structure and consequently the same dimensions, they differ only in the value of the forecasted parameters. BESO-DRO has different number of nonzeros because of the resampling step, a different random seed changes its constraint matrix or nonzero count, while the number of rows and columns stays fixed.
 
 The results for the optimality gap and infeasibilities refer to the application of the models to the training data, where all models obtained solutions that could accommodate all requests. The smaller deterministic models were solved fastest, the SAA models were slower on average and the DRO ones took the longest. The bootstrap-based stochastic models were consistently faster than their respective counterparts. BESO-DRO, which has an additional column ($z$) and 100 extra constraints, is only slightly slower than BESO-SAA, but faster than WEK, which has a denser constraint matrix and more constraints.
 
@@ -877,7 +894,7 @@ Table \ref{table:resETS} presents the results for the use case instance provided
 \end{table}
 \endgroup
 
-The deterministic ETS could not provide a solution robust enough to consistently face the eventual requests to the centers, even though the solution was feasible on the training data. Both ETS-SAA and WEK could feasibly solve the instance, but not on all repetitions, while all bootstrap-based models always provided  solutions with no overload on realized demand, a robustness paid by the higher average costs reported in Table \ref{table:compETS}. 
+The deterministic ETS could not provide a solution robust enough to consistently face the eventual requests to the centers, even though the solution was feasible on the training data. Both ETS-SAA and WEK could feasibly solve the instance, but not on all repetitions, returning the same solution while all bootstrap-based models always provided  solutions with no overload on realized demand, a robustness paid by the higher planned costs reported in Table \ref{table:compETS}. 
 
 The increased robustness derives from the application of MEB, which samples from a maximum-entropy density under mean-preserving constraints, though $\kappa$ and $\gamma$ also contribute. Figure \ref{fig:compDistr75} shows the distributions of the forecasts of the 75 boostset obtained by BESO and by ETS. Note that the BESO distribution, given its MEB foundation, spans a wider range of values than the ETS distribution.
 
@@ -888,11 +905,11 @@ The increased robustness derives from the application of MEB, which samples from
 	\label{fig:compDistr75}
 \end{figure*}
 
-To avoid restricting the comparison to a single instance, we conducted a rolling-origin evaluation using our real-world data. Starting with 36 months on the prewhitened series, we obtained 10 instances by forecasting three months ahead and recoloring the forecast, then advancing the origin one month at a time. While the resulting series overlap and are not independent, the prewhitening limits the correlation as a side-effect of the reduction of serial dependence within a series. The results are consistent with those in Tables \ref{table:compETS} and \ref{table:resETS} in that the ETS method proposes an infeasible solution in month 7, while all the other methods remain feasible until overloading the final month, as already reported.
+To avoid restricting the comparison to a single instance, we conducted a rolling-origin evaluation using our real-world data. Starting with 36 months on the prewhitened series, we obtained 10 instances by forecasting three months ahead and recoloring the forecast, then advancing the origin one month at a time. While the resulting series overlap and are not independent, the prewhitening limits the correlation as a side-effect of the reduction of serial dependence within a series. The results are consistent with those in Tables \ref{table:compETS} and \ref{table:resETS} in that the ETS method proposes an infeasible solution in month 7, while all the other methods remain feasible until the final month, overloaded by ETS-SAA and WEK as already reported.
 
 \subsubsection{Artificial instances} \label{Subsub:ArtificialInstances}
 
-The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. The artificial instances vary only network structure (distances, capacities, splits), while demand series are always real, so the forecasting module is never tested on data from our own generator because the generator could privilege specific methods. 
+The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. The artificial instances vary only network structure (distances, capacities, splits), while demand series are always real, because testing the forecasting module on data from our own generator could privilege specific methods. 
 
 Specifically, we generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the test case. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The specific computing formula, assuming DC are sorted by increasing distances, is:
 
@@ -906,7 +923,7 @@ $
 
 \noindent with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters. Splittable clients were chosen in decreasing request order.
 
-We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameters values and were obtained by means of the matplotlib package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution that was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
+We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameters values and were obtained by means of the {\em matplotlib} package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution that was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
 
 
 \paragraph{Robustness}
@@ -914,7 +931,7 @@ We used a baseline configuration similar to the usecase one, with 50 customers, 
 The robustification of a solution entails trading cost for robustness. BESO permits to gauge the trade-off by means of its control parameters, the most influential ones being $\kappa$ and $\gamma$ in the case of the allocation problem at hand.
 Figures \ref{fig:robust} and \ref{fig:tot_overloads} show the contrasting effects of increasing their values, axis label $assgn$ stands for assignment cost. Both parameters affect the objective-aware probabilities, by store-level and scenario-level entropy tilting (see Section \ref{Subsec:resampling}) and their increase in value corresponds to an increase in robustness, therefore also to an expected increase in cost.
 
-The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}a). Both parameters show to be effective, but in the case of this problem the most impactful one on overload is $\kappa$ impactful, even though $\gamma$ moves cost more being directly related with downstream optimization cost.
+The two figures confirm this expectation. An increase of $\kappa$ entails a monotonic increase of all cost-related statistics (Figure \ref{fig:assk}a) and a monotonic decrease of the average number of pallets that exceed DC capacities in the solution (Figure \ref{fig:totoverk}a). Both parameters show to be effective, but in the case of this problem the most impactful one on overload is $\kappa$, even though $\gamma$ moves cost more being directly related with downstream optimization cost.
 
 \begin{figure}
 	\FIGURE
@@ -963,7 +980,7 @@ The two figures confirm this expectation. An increase of $\kappa$ entails a mono
 
 \paragraph{Instance structure} 
 
-A further observation about robustness, Figure \ref{fig:bover} shows the average number of DCs (over 5) that resulted to be overloaded by increasing the number of splittable customers, plotting the average number of centers eventually overloaded ($true\_overloads$) against the number of splittable customers ($b$). This is the most significant structural parameter with respect to eventual feasibility, an increase in the number of splittable customers would require a parameter setting different from that optimized in the single service case.
+A further observation about robustness, Figure \ref{fig:bover} shows the average number of DCs (over 5) that resulted to be overloaded ($true\_overloads$) by increasing the number of splittable customers ($b$). This is the most significant structural parameter with respect to eventual feasibility, an increase in the number of splittable customers would require a parameter setting different from that optimized in the single service case.
 
 \begin{figure*}
 	\centering
@@ -1029,17 +1046,38 @@ The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 alm
 
 \section{Conclusions and future directions} \label{Sec:conclusions}
 
-This paper introduces Bootstrap Enhanced Scenario Optimization (BESO), a framework for deriving predictive prescriptions from  relevant data series. It integrates statistically grounded forecasting with scenario-based optimization by generating future scenarios via bootstrapped autoregressive time series, while incorporating feedback from the optimization stage. A two-echelon logistics case study illustrates how BESO forecasts retailer demand and supports DC allocation, enabling decisions on inventory, capacity, and allocation that reflect both cost structures and uncertainty.
+We have proposed Bootstrap Enhanced Scenario Optimization (BESO), a framework that turns short,
+nonstationary time series into the scenario pool of a stochastic or distributionally robust
+program. A forecasting model is refitted on maximum entropy bootstrap replicates, and its
+forecasts become the scenarios. Two exponential tilts let demand levels and an inexpensive cost
+proxy shape the composition and weights of the pool. Prediction and prescription are thus
+coupled in both directions, without iteration. The same pool supports a weighted SAA model and a
+DRO model whose ambiguity set, the convex hull of $m$ resampled distributions, requires no choice
+of metric and adds only one variable and $m$ constraints. We have characterized how $d$, $m$ and
+$\kappa$ govern conservativeness. We have also shown that, with unbiased forecasts, a more
+uncertain input, such as a shorter or noisier history, leads to more conservative prescriptions.
 
-BESO couples prediction and prescription in both directions, without iteration: the forecasts define the scenarios of the optimization model, and the cost and capacity data of that model shape the probabilities assigned to them. Neither the trajectories nor the forecasting model is revised in the light of the optimization results.
+In the store allocation case, bootstrap forecasts were more accurate than the alternatives
+tested. In every run, the bootstrap-based prescriptions absorbed realized demand without
+overloading any distribution center, at about 3\% higher assignment cost, and they were solved
+faster than their counterparts. On artificial instances, raising $\kappa$ from 0.5 to 2 reduced
+overloaded centers from 1.6 to 0.6 on average, for a cost increase of about 1\%.
 
-A central contribution of BESO is providing a credible alternative to traditional Distributionally Robust Optimization (DRO). Standard DRO methods rely on predefined ambiguity sets (e.g., moment bounds, Wasserstein metrics, $\phi$-divergences), which may fail to capture complex empirical features such as nonstationarity or heavy tails. BESO instead constructs empirical scenario distributions via Maximum Entropy Bootstrap (MEB), avoiding explicit ambiguity sets. It also allows an objective-aware extension, where optimization-related costs inform the resampling process, producing scenarios aligned with decision quality. The bootstrap size further acts as a transparent control over robustness, replacing exogenous parametric design.
+For managers, BESO makes the price of robustness explicit and adjustable. The deterministic, SAA
+and DRO models come from the same data, and $\kappa$ expresses risk attitude in forecast units
+rather than as an abstract radius. Planners can therefore see what each degree of protection
+costs before committing to it. The framework requires only the short histories that companies
+typically hold. It keeps the forecasting model already in use, and it yields a model of
+essentially SAA size that answers what-if questions, such as how much space to rent for the peak
+season or which stores to split, within minutes. Stores with shorter or more volatile histories
+are hedged automatically. Bias, however, as arising from openings, promotions or structural
+change, still calls for managerial judgement.
 
-Experiments on real and synthetic data show that BESO yields robust, interpretable prescriptions and adapts well to varying uncertainty structures, achieving performance comparable to classical scenario generation and DRO approaches. Overall, integrating forecasting and optimization within a unified empirical loop enhances both stability and operational effectiveness.
-
-Future research may further explore bootstrap-based ambiguity representations, positioning BESO as a data-driven DRO alternative. Extensions could include hybrid schemes incorporating prior knowledge or Bayesian elements, as well as broader applicability to settings where reliable forecasting models are not available.
-
-add one sentence noting the natural extension to aleatoric noise (augmenting each trajectory with resampled residuals),
+BESO-DRO carries no finite-sample guarantee, and dependence across series is represented only
+through common deterministic components. Future work includes augmenting each trajectory with
+resampled residuals to represent aleatoric noise, joint resampling across series, learning the
+tilt parameters from decision outcomes, decomposition methods for larger instances, and
+applications to other decisions driven by short series.
 
 % References 
 \bibliographystyle{informs2014} % 
