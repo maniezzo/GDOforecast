@@ -556,7 +556,7 @@ We conclude the presentation by summarizing the three decision models we can der
 \end{enumerate}
 
 %----------------------------------------------------------------------------------------------------------------------------
-\section{BESO for 2-echelon optimization} \label{Sec:BESO2ech}
+\section{BESO for store allocation} \label{Sec:BESO2ech}
 
 The theoretical framework presented in Section \ref{Sec:BESOtheory} has been specified for the 2-echelon SAP problem described in Section \ref{Sec:testcase}.
 The predictive module produces bootstrapped trajectories and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and allocation restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC allocations while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double allocations considered in our test case. The formulation is as follows.
@@ -1253,38 +1253,41 @@ For $\kappa$, the true overloads fall from 1.6 to 0.6 as $\kappa$ increases. The
 Finally, $m$ and $d$ show no relevant differences. Costs and overloads are identical across their values, and the solution times vary only mildly (434--460 s for $m$, 370--445 s for $d$). The solution is therefore robust to the number of scenarios and draws. In every configuration, the DRO solution has no overloaded centers.
 
 \section{Appendix C: DRO model properties} \label{app:proofs}
-%----------------------------------------------------------------------------------------------------------------------------
-% BESO-DRO: Propositions 1 and 2
-% Requires amsmath, amssymb, amsthm and, e.g., in the preamble:
-%   \newtheorem{proposition}{Proposition}
-%   \theoremstyle{remark}\newtheorem{remark}{Remark}
-%----------------------------------------------------------------------------------------------------------------------------
 
 % ---- Recourse notation (to be aligned with the epigraph paragraph) --------------------------------------------------------
 % For each scenario s, the recourse problem is written as
-%   Q(x,\tau^s) = \min\{ r_s(y) : y \in Y(x,\tau^s) \},
-% with recourse variables y_s (replacing q_s in the current draft, to avoid the clash with Q).
+%   R(x,\tau^s) = \min\{ r_s(q) : q \in Q(x,\tau^s) \},
+% with recourse variables q_s (replacing q_s in the current draft, to avoid the clash with Q).
+
+This Section provides some theoretical results related to the models proposed in the main text.
 
 % analysis of the impact of m and d, pools are fixed
-\begin{proposition}[Supremum as a maximum]\label{prop:supmax}
-Suppose that, for every $x\in X$ and $s\in S$, the recourse problem $Q(x,\tau^s)=\min\bigl\{\,r_s(y)\;:\;y\in Y(x,\tau^s)\bigr\}$
-is feasible and attains its minimum. Then, for every $x\in X$,
-\[ \Psi_{m,d}(x)=\sup_{P\in\mathcal U_{m,d}}\mathbb E_P[c(x,\xi)]=\max_{k\in K}C_k(x), \]
-and the supremum is attained at one of the generating distributions $\widehat P^{\,k}$;
+The worst-case expected cost over $\mathcal U_{m,d}$ is attained at one of its generating distributions, and therefore equals the largest of their expected costs.
+\begin{proposition}\label{prop:supmax}
+	Suppose that, for every $x\in X$ and $s\in S$, the recourse problem
+	$R(x,\tau^s)=\min\{\,r_s(q): q\in Q(x,\tau^s)\}$ is feasible and attains its minimum. Then,
+	for every $x\in X$,
+	\[
+	\Psi_{m,d}(x)=\sup_{P\in\mathcal U_{m,d}}\mathbb E_P[c(x,\xi)]=\max_{k\in K}C_k(x),
+	\]
+	and the supremum is attained at (at least) one of the generating distributions
+	$\widehat P^{\,k}$.
 \end{proposition}
 
 \begin{proof}
-All $\widehat P^{\,k}$ are supported on the finite pool $\mathcal T=\{\tau^1,\ldots,\tau^n\}$, so, by the definition of \(\mathcal U_{m,d}\) as the convex hull of the generating distributions, every \(P\in\mathcal U_{m,d}\) can be written as $P=\sum_{k\in K}\lambda_k\widehat P^{\,k}$ with weights $\lambda\in\Pi_m$. 
-
-Since \(w_{ks}\) is the probability of scenario \(s\) under generating distribution \(\widehat P^{\,k}\), and the probability assigned by \(P\) to scenario \(\tau^s\) is \(\sum_{k\in K}\lambda_k w_{ks}\), by linearity we have
-\[
-\mathbb E_P[c(x,\xi)]
-=\sum_{s\in S}\Bigl(\sum_{k\in K}\lambda_k w_{ks}\Bigr)c(x,\tau^s)
-=\sum_{k\in K}\lambda_k C_k(x) \; \le \; \max_{k\in K}C_k(x),
-\]
-with equality obtained by choosing any $k^*\in\arg\max_{k\in K}C_k(x)$ and setting $\lambda_{k^*}=1$ and $\lambda_k=0$ for all $k\ne k^*$.
-
-\noindent Since $\widehat P^{\,k^*}\in\mathcal U_{m,d}$, the supremum is a maximum attained at a generating distribution. Thus, any distribution in \(\mathcal U_{m,d}\) has an expected cost equal to a weighted average of the generating distributions’ expected costs. This average cannot exceed the largest of those costs, and choosing that generating distribution alone achieves equality.
+	By definition of $\mathcal U_{m,d}$ as a convex hull, every $P\in\mathcal U_{m,d}$ can be
+	written as $P=\sum_{k\in K}\lambda_k\widehat P^{\,k}$ with $\lambda\in\Pi_m$. All
+	$\widehat P^{\,k}$ are supported on the finite pool $\mathcal T=\{\tau^1,\dots,\tau^n\}$, and
+	$\widehat P^{\,k}$ assigns probability $w_{ks}$ to $\tau^s$. Hence $P$ assigns probability
+	$\sum_{k}\lambda_k w_{ks}$ to $\tau^s$, and
+	$
+	\mathbb E_P[c(x,\xi)]
+	=\sum_{s\in S}\Bigl(\sum_{k\in K}\lambda_k w_{ks}\Bigr)c(x,\tau^s)
+	=\sum_{k\in K}\lambda_k C_k(x)\;\le\;\max_{k\in K}C_k(x).
+	$
+	Equality holds for $\lambda_{k^*}=1$, where $k^*\in\arg\max_{k}C_k(x)$, and $\lambda_k=0$ for
+	$k\ne k^*$. Since $\widehat P^{\,k^*}\in\mathcal U_{m,d}$, the supremum is a maximum,
+	attained at a generating distribution.
 \end{proof}
 
 \begin{proposition}[Min-max equivalence]\label{prop:minmax}
@@ -1292,33 +1295,33 @@ Under the assumptions of Proposition~\ref{prop:supmax}, the BESO-DRO problem $\m
 \begin{equation}\label{eq:dro-ext}
 \begin{aligned}
 \min \quad & z\\
-\text{s.t.}\quad & z\;\ge\; h(x)+\sum_{s\in S}w_{ks}\,r_s(y_s), && k\in K,\\
-& y_s\in Y(x,\tau^s), && s\in S,\\
+\text{s.t.}\quad & z\;\ge\; h(x)+\sum_{s\in S}w_{ks}\,r_s(q_s), && k\in K,\\
+& q_s\in Q(x,\tau^s), && s\in S,\\
 & x\in X,
 \end{aligned}
 \end{equation}
-and $x^\star$ is optimal for BESO-DRO if and only if there exist $z^\star$ and $y_s^\star$, $s\in S$, such that $(x^\star,z^\star,y^\star)$ is optimal for \eqref{eq:dro-ext}.
+and $x^\star$ is optimal for BESO-DRO if and only if there exist $z^\star$ and $q_s^\star$, $s\in S$, such that $(x^\star,z^\star,q^\star)$ is optimal for \eqref{eq:dro-ext}.
 \end{proposition}
 \begin{proof}
-Fix $x\in X$ and let $Y(x)=\prod_{s\in S}Y(x,\tau^s)$. For fixed $(x,y)$ the smallest feasible $z$ equals $\max_{k\in K}\{h(x)+\sum_{s}w_{ks}r_s(y_s)\}$, so the optimal value of \eqref{eq:dro-ext} with $x$ fixed is
-$ G(x)=\min_{y\in Y(x)}\ \max_{k\in K}\Bigl\{h(x)+\sum_{s\in S}w_{ks}\,r_s(y_s)\Bigr\} $.
-For any $y\in Y(x)$ we have $r_s(y_s)\ge Q(x,\tau^s)$ for every $s$; since $w_{ks}\ge 0$, each term in the maximum is at least $C_k(x)$, hence $G(x)\ge\max_{k}C_k(x)$. 
+Fix $x\in X$ and let $Q(x)=\prod_{s\in S}Q(x,\tau^s)$. For fixed $(x,y)$ the smallest feasible $z$ equals $\max_{k\in K}\{h(x)+\sum_{s}w_{ks}r_s(q_s)\}$, so the optimal value of \eqref{eq:dro-ext} with $x$ fixed is
+$ G(x)=\min_{q\in Q(x)}\ \max_{k\in K}\Bigl\{h(x)+\sum_{s\in S}w_{ks}\,r_s(q_s)\Bigr\} $.
+For any $q\in Q(x)$ we have $r_s(q_s)\ge Q(x,\tau^s)$ for every $s$; since $w_{ks}\ge 0$, each term in the maximum is at least $C_k(x)$, hence $G(x)\ge\max_{k}C_k(x)$. 
 
-Conversely, choose $y_s^\star(x)\in\arg\min\{r_s(y):y\in Y(x,\tau^s)\}$ for each $s$. This choice does not depend on $k$, and with it every term equals $C_k(x)$ simultaneously, so $G(x)\le\max_k C_k(x)$. Therefore $G(x)=\max_k C_k(x)=\Psi_{m,d}(x)$ by Proposition~\ref{prop:supmax} and minimizing over $x\in X$ gives equal optimal values.
+Conversely, choose $q_s^\star(x)\in\arg\min\{r_s(q):q \in Q(x,\tau^s)\}$ for each $s$. This choice does not depend on $k$, and with it every term equals $C_k(x)$ simultaneously, so $G(x)\le\max_k C_k(x)$. Therefore $G(x)=\max_k C_k(x)=\Psi_{m,d}(x)$ by Proposition~\ref{prop:supmax} and minimizing over $x\in X$ gives equal optimal values.
 
-Therefore, if $x^\star$ is optimal for BESO-DRO, then $(x^\star,\Psi_{m,d}(x^\star),y^\star(x^\star))$ is feasible for \eqref{eq:dro-ext} and attains its optimal value. Conversely, if $(x^\star,z^\star,y^\star)$ is optimal for \eqref{eq:dro-ext}, then $\Psi_{m,d}(x^\star)=G(x^\star)\le z^\star=\min_{x\in X}\Psi_{m,d}(x)$, so $x^\star$ is optimal for BESO-DRO.
+Therefore, if $x^\star$ is optimal for BESO-DRO, then $(x^\star,\Psi_{m,d}(x^\star),q^\star(x^\star))$ is feasible for \eqref{eq:dro-ext} and attains its optimal value. Conversely, if $(x^\star,z^\star,q^\star)$ is optimal for \eqref{eq:dro-ext}, then $\Psi_{m,d}(x^\star)=G(x^\star)\le z^\star=\min_{x\in X}\Psi_{m,d}(x)$, so $x^\star$ is optimal for BESO-DRO.
 \end{proof}
 
 \begin{remark}
-Problem~\eqref{eq:dro-ext} has the same recourse variables as BESO-SAA, plus one scalar $z$, and replaces the single SAA objective by $m$ epigraph constraints. If each $r_s$ is linear and each $Y(x,\tau^s)$ is polyhedral, \eqref{eq:dro-ext} is an LP or MILP of essentially the same size as BESO-SAA. 
+Problem~\eqref{eq:dro-ext} has the same recourse variables as BESO-SAA, plus one scalar $z$, and replaces the single SAA objective by $m$ epigraph constraints. If each $r_s$ is linear and each $Q(x,\tau^s)$ is polyhedral, \eqref{eq:dro-ext} is an LP or MILP of essentially the same size as BESO-SAA. 
 \end{remark}
 
 \begin{proposition}[Problem reduction]\label{prop:probred}
-Let $S_0=\{s\in S: w_{ks}=0, k\in K\}$ be the set of scenarios assigned zero weight by every generating distribution, thus never drawn. Removing from \eqref{eq:dro-ext} the variables $y_s$ and the constraints $y_s\in Y(x,\tau^s)$ for $s\in S_0$ leaves the optimal value and the set of optimal first-stage decisions unchanged.
+Let $S_0=\{s\in S: w_{ks}=0, k\in K\}$ be the set of scenarios assigned zero weight by every generating distribution, thus never drawn. Removing from \eqref{eq:dro-ext} the variables $q_s$ and the constraints $q_s\in Q(x,\tau^s)$ for $s\in S_0$ leaves the optimal value and the set of optimal first-stage decisions unchanged.
 \end{proposition}
 
 \begin{proof}
-For $s\in S_0$ the variable $y_s$ has zero coefficient in every epigraph constraint; its only role is through $y_s\in Y(x,\tau^s)$, which is satisfiable for every $x\in X$ by relatively complete recourse. The reduced problem is thus the projection of \eqref{eq:dro-ext} that drops $y_s$, $s\in S_0$, and has the same feasible first-stage decisions and objective values.
+For $s\in S_0$ the variable $q_s$ has zero coefficient in every epigraph constraint; its only role is through $q_s\in Q(x,\tau^s)$, which is satisfiable for every $x\in X$ by relatively complete recourse. The reduced problem is thus the projection of \eqref{eq:dro-ext} that drops $q_s$, $s\in S_0$, and has the same feasible first-stage decisions and objective values.
 \end{proof}
 
 % ---- Probabilistic construction (needed to make the limits in d and m well defined) --------------------------
@@ -1394,7 +1397,7 @@ The bound in Proposition~\ref{prop:DROrobust} shows that the worst-scenario regi
 \subsection*{Effect of the store-level tilting parameter $\kappa$}
 
 Let $\beta=\ln\kappa$. For store $j\in J$, let
-$\hat y_j^{(1)}\le\dots\le\hat y_j^{(n)}$ be the untilted bootstrap forecasts
+$\hat q_j^{(1)}\le\dots\le\hat q_j^{(n)}$ be the untilted bootstrap forecasts
 in nondecreasing order and $u_j^{(1)}\le\dots\le u_j^{(n)}$ their standardized
 values, with $u_j^{(r)}=0$ for all $r$ if $\sigma_j=0$. Here $\sigma_j^2$ is the
 variance with divisor $n$. The sampling probabilities and their distribution
@@ -1407,9 +1410,8 @@ To compare different values of $\kappa$, we couple the tilted pools through
 common random numbers. Let $v_j^s$, $j\in J$, $s\in S$, be independent random
 variables uniformly distributed on $(0,1)$, and set
 \begin{equation}
-	\rho_j^s(\beta)=\hat y_j^{(r)},\qquad
-	r=\min\{t: F_j(t;\beta)\ge v_j^s\}.
-	\label{eq:crn}
+	\rho_j^s(\beta)=\hat q_j^{(r)},\qquad r=\min\{t: F_j(t;\beta)\ge v_j^s\}.
+	\label{eq:coupling}
 \end{equation}
 The resampling in \ref{Subsec:resampling} is applied for every $\kappa>0$, including
 $\kappa=1$. We write $c(x,\rho)=h(x)+Q(x,\rho)$, where $h(x)=\sum_{i,j}c_{ij}x_{ij}$ and
@@ -1448,7 +1450,7 @@ on $\kappa$.
 	$\pi_j^{(r)}(\beta')/\pi_j^{(r)}(\beta)$ is proportional to
 	$e^{(\beta'-\beta)u_j^{(r)}}$, hence nondecreasing in $r$. Likelihood-ratio
 	ordering implies first-order stochastic dominance, that is,
-	$F_j(r;\beta')\le F_j(r;\beta)$ for all $r$. By \eqref{eq:crn},
+	$F_j(r;\beta')\le F_j(r;\beta)$ for all $r$. By \eqref{eq:coupling},
 	$\rho_j^s(\beta')\ge\rho_j^s(\beta)$. By Lemma~\ref{lem:recourse},
 	$c(x,\rho^s(\beta))$ is therefore nondecreasing in $\beta$ for every $x\in X$
 	and $s\in S$. The SAA objective $\Phi(x)$ and each $C_k(x)$ are combinations of these
@@ -1456,7 +1458,7 @@ on $\kappa$.
 	maximum over $k$ and the minimum over $x$ preserves monotonicity. \Halmos
 \end{proof}
 
-Without the coupling \eqref{eq:crn}, the same argument shows that the pool
+Without the coupling \eqref{eq:coupling}, the same argument shows that the pool
 obtained with a larger $\kappa$ is stochastically larger. If $p^{OA}$ depends on
 $\kappa$ through $f_s$ and $g_s$, the conclusion is not guaranteed.
 
@@ -1464,7 +1466,7 @@ In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, allocation cost
 
 \begin{proposition}[Box bounds and limit in $\kappa$]
 	\label{prop:box}
-	Let $\rho_j^{\min}=\hat y_j^{(1)}$ and $\rho_j^{\max}=\hat y_j^{(n)}$. For all
+	Let $\rho_j^{\min}=\hat q_j^{(1)}$ and $\rho_j^{\max}=\hat q_j^{(n)}$. For all
 	$\kappa>0$, $\mu$, $\gamma$, $m$, $d$ and $x\in X$,
 	both the SAA objective $\Phi(x)$ and the DRO objective $\Psi_{m,d}(x)$ lie in
 	$[c(x,\rho^{\min}),\,c(x,\rho^{\max})]$. Moreover, almost surely there exists
@@ -1477,7 +1479,7 @@ In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, allocation cost
 	Lemma~\ref{lem:recourse} gives the bounds for each $c(x,\rho^s)$. They are
 	preserved by convex combinations and by the maximum over $k$. For the limit,
 	$F_j(r;\beta)\to 0$ as $\beta\to\infty$ for every $r$ with
-	$\hat y_j^{(r)}<\rho_j^{\max}$. Since $v_j^s>0$ almost surely and there are
+	$\hat q_j^{(r)}<\rho_j^{\max}$. Since $v_j^s>0$ almost surely and there are
 	finitely many pairs $(j,s)$, for $\beta$ large enough
 	$\rho^s(\beta)=\rho^{\max}$ for all $s\in S$. All scenarios then coincide, and
 	both objectives equal $c(x,\rho^{\max})$ whatever the weights. \Halmos
@@ -1546,6 +1548,49 @@ $\min_{x\in X}c(x,\rho^{\min})$.
 % applications to inexact linear programming. Operations Research
 % 21(5):1154--1157.
 
+% =====================================================================
+% Appendix C -- short block linking predictability and boostset variance
+% Replaces the longer "Effect of forecast dispersion" proposal.
+% Place after Proposition 10. Numbers refer to the current manuscript.
+% =====================================================================
+
+\paragraph{Predictability and boostset variance.}
+Let $y=(y_1,\dots,y_T)$ be the series to which MEB is applied, the prewhitened series in our experiments, and let $y^r$ denote its $r$-th bootstrap replicate.
+
+\begin{proposition}[Scale equivariance of the boostset]
+	\label{prop:scale}
+	Consider two series $y$ and $y'$ belonging to the same location--scale family, $y=\mu+\sigma\varepsilon$ and $y'=\mu'+\sigma'\varepsilon'$, where $\varepsilon$ and $\varepsilon'$ are identically distributed stochastic processes with zero mean and unit	variance. We can couple them through a common $\varepsilon$, as in \ref{eq:coupling}, obtaining $y'=c+b\,y$ with $b=\sigma'/\sigma>0$.
+	
+	Using the same uniform draws, $y'^{\,r}=c+b\,y^r$ for every $r$, so the variance across bootstrap replicates at each $t$
+	is multiplied by a factor $b^2$.
+	If the forecasting operator is affine equivariant, the same property holds for the variance of the bootstrap forecasts.
+	
+	In particular, if $y=\sigma\varepsilon$ where $\varepsilon$ is a fixed standardized process, both the boostset variance and the mean squared forecast error are	proportional to $\sigma^2$.
+\end{proposition}
+
+\proof{Proof.}
+Coupling the two series through a common $\varepsilon$ gives $y'=c+by$, with $c=\mu'-b\mu$.
+
+For $b>0$, the sorting permutation inside MEB is unchanged and the trimmed mean used to extend the tails is multiplied by $b$. Consequently, the order statistics, interval endpoints and mean-preserving interval means are all multiplied by $b$ and shifted by $c$.
+Using the same uniform draws, linear interpolation and the mean-preserving correction preserve this transformation, while the sampled values are rearranged in each bootstrap replicate according to the original ranking of the observations, which is unchanged by the affine transformation.
+Hence $y'^{\,r}=c+by^r$ for every replicate $r$, and the variance across replicates is multiplied by $b^2$.
+
+The affine equivariance of the forecasting operator ensures that $\hat q'^{\,r}_j=c+b\hat q^{\,r}_j$, and therefore $\hat q'^{\,r}_j-\bar q'_j = b(\hat q^{\,r}_j-\bar q_j)$, thus, the variance of the bootstrap forecasts is also multiplied by $b^2$.
+
+Finally, for $y=\sigma\varepsilon$, affine equivariance
+implies that the forecast error is $\sigma$ times
+the corresponding error on $\varepsilon$.
+Its mean squared value is therefore proportional to $\sigma^2$.
+\Halmos
+\endproof
+
+Series characterized by greater predictive uncertainty, as captured by the scale parameter $\sigma$, thus produce proportionally wider bootstrap sets. Since $\kappa$ acts on standardized forecasts, the store-level tilt is unaffected by this increase in scale. With $b\geq 1$ and an unchanged center, the scenarios become $\bar y+b(\rho^s-\bar y)$, and the maximum demand considered for each store cannot decrease. By Proposition~8, the robust limit of Proposition~10 therefore provides protection against a wider range of demand realizations, i.e., greater predictive uncertainty automatically translates into greater protection against extreme demand realizations in the robust limit.
+
+\begin{remark}[Series length]
+	The length of the observed series also affects the dispersion of the boostset. Shorter series provide less information about the underlying distribution and tend to produce more dispersed bootstrap replicates. Standard asymptotic arguments based on sample quantiles suggest that this variability is approximately inversely proportional to the series length $T$. This is a heuristic indication rather than a theoretical guarantee, and MEB may underestimate parameter uncertainty for very short series. 	
+\end{remark}
+
+Finally, note that neither increased dispersion nor reduced series length compensates for systematic forecasting bias.
 
 \end{APPENDICES}
 %%%%%%%%%%%%%%%%%
