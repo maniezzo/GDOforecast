@@ -24,6 +24,7 @@
 \usepackage{enumitem}
 \usepackage{tikz}           % drawing figures
 \usepackage[utf8]{inputenc} % murphy prefers
+\providecommand{\QED}{\hfill$\square$}
 
 %\usepackage{caption}
 %\usepackage[labelfont=sf]{subcaption}
@@ -525,8 +526,7 @@ In that limit, the positive cost-aware probabilities no longer affect the object
 
 Let $ C_k(x) = \mathbb E_{\widehat P^k}[c(x,\xi)] $ denote the expected optimized cost associated with bootstrap distribution $\widehat P^k$. Specifically, \(C_k(x) =\mathbb E_{\widehat P^{\,k}}[c(x,\xi)] =\sum_{s=1}^{n}w_{ks}c(x,\tau^s) =h(x)+\sum_{s=1}^{n}w_{ks}R(x,\tau^s).\)
 
-% può essere un teorema: (a) Min-max equivalence: the inner supremum is attained at a vertex, so the problem reduces to min_x max_k C_k(x).
-Because expectation is linear in ($P$), the supremum over the convex hull occurs at an extreme point, it is attained at some $\widehat P^k$ (see Proposition \ref{prop:supmax}). Therefore $\displaystyle \sup_{P\in\mathcal  U_{m,d}} \mathbb E_P[c(x,\xi)] = \max_{k\in K} \sum_{s=1}^{n} w_{ks} c(x,\tau^s) $
+Because expectation is linear in ($P$), the supremum over the convex hull occurs at an extreme point, it is attained at some $\widehat P^k$ (see Proposition \ref{prop:supmax} in appendix \ref{app:proofs}). Therefore $\displaystyle \sup_{P\in\mathcal  U_{m,d}} \mathbb E_P[c(x,\xi)] = \max_{k\in K} \sum_{s=1}^{n} w_{ks} c(x,\tau^s) $
 hence
 $ \min_x\sup_{P\in\mathcal U_{m,d}}E_P[c(x,\xi)] $
 with
@@ -632,7 +632,7 @@ As a remark, we note that in our use case when the bootstrapped trajectories con
 
 \paragraph{BESO-DRO}
 
-The DRO model requires resampling among scenarios and moving the objective function \ref{DEobj} into constraints so to implement the min / max objective, see also Proposition 1 in Appendix \ref{app:proofs}. This can be implemented as in formulation DRO
+The DRO model requires resampling among scenarios and moving the objective function \ref{DEobj} into constraints so to implement the min / max objective, see also Remark \ref{remark:epigraph} in Appendix \ref{app:proofs}. This can be implemented as in formulation DRO
 
 \begin{align}
   (DRO)\quad& z_{DRO} = \min \sum_{i,j}c_{ij}x_{ij}+z \\
@@ -667,7 +667,7 @@ Following the Wasserstein-DRO duality principle developed by \citet{EK18} we get
 & \epsilon_j^t, \lambda\ge 0. 
 \end{align}
 
-\noindent where the Wasserstein radius $\theta$ is a parameter. We point out that the shared-recourse argument put forth in Proposition 1 of Appendix \ref{app:proofs} justifies using one $q_{ij}^t$ per scenario across all $s$, and that the number of epigraph constraints, $n^2$, is substantially higher than $m$ in the BESO-DRO formulation.
+\noindent where the Wasserstein radius $\theta$ is a parameter. We point out that the shared-recourse argument put forth in Appendix \ref{app:proofs} justifies using one $q_{ij}^t$ per scenario across all $s$, and that the number of epigraph constraints, $n^2$, is substantially higher than $m$ in the BESO-DRO formulation.
 
 Notice that this formulation requires the amounts represented by variables $q$ to be integer-valued, similarly to the BESO models. However, given the input data and the network structure of our application, an integer optimal recourse solution would be guaranteed to exist even with real-valued delivery variables.
 
@@ -1259,18 +1259,14 @@ Finally, $m$ and $d$ show no relevant differences. Costs and overloads are ident
 %   R(x,\tau^s) = \min\{ r_s(q) : q \in Q(x,\tau^s) \},
 % with recourse variables q_s (replacing q_s in the current draft, to avoid the clash with Q).
 
-This Section provides some theoretical results related to the models proposed in the main text.
+This Section provides theoretical results related to the models proposed in the main text.
 
 % analysis of the impact of m and d, pools are fixed
-The worst-case expected cost over $\mathcal U_{m,d}$ is attained at one of its generating distributions, and therefore equals the largest of their expected costs.
+The worst-case expected cost over the ambiguity set $\mathcal U_{m,d}$ is attained at one of its generating distributions, and therefore equals the largest of their expected costs.
 \begin{proposition}\label{prop:supmax}
 	Suppose that, for every $x\in X$ and $s\in S$, the recourse problem
 	$R(x,\tau^s)=\min\{\,r_s(q): q\in Q(x,\tau^s)\}$ is feasible and attains its minimum. Then,
-	for every $x\in X$,
-	\[
-	\Psi_{m,d}(x)=\sup_{P\in\mathcal U_{m,d}}\mathbb E_P[c(x,\xi)]=\max_{k\in K}C_k(x),
-	\]
-	and the supremum is attained at (at least) one of the generating distributions
+	for every $x\in X$, $ \Psi_{m,d}(x)=\sup_{P\in\mathcal U_{m,d}}\mathbb E_P[c(x,\xi)]=\max_{k\in K}C_k(x) $ and the supremum is attained at (at least) one of the generating distributions
 	$\widehat P^{\,k}$.
 \end{proposition}
 
@@ -1290,95 +1286,51 @@ The worst-case expected cost over $\mathcal U_{m,d}$ is attained at one of its g
 	attained at a generating distribution.
 \end{proof}
 
-\begin{proposition}[Min-max equivalence]\label{prop:minmax}
-Under the assumptions of Proposition~\ref{prop:supmax}, the BESO-DRO problem $\min_{x\in X}\Psi_{m,d}(x)$ has the same optimal value as
-\begin{equation}\label{eq:dro-ext}
-\begin{aligned}
-\min \quad & z\\
-\text{s.t.}\quad & z\;\ge\; h(x)+\sum_{s\in S}w_{ks}\,r_s(q_s), && k\in K,\\
-& q_s\in Q(x,\tau^s), && s\in S,\\
-& x\in X,
-\end{aligned}
-\end{equation}
-and $x^\star$ is optimal for BESO-DRO if and only if there exist $z^\star$ and $q_s^\star$, $s\in S$, such that $(x^\star,z^\star,q^\star)$ is optimal for \eqref{eq:dro-ext}.
-\end{proposition}
-\begin{proof}
-Fix $x\in X$ and let $Q(x)=\prod_{s\in S}Q(x,\tau^s)$. For fixed $(x,y)$ the smallest feasible $z$ equals $\max_{k\in K}\{h(x)+\sum_{s}w_{ks}r_s(q_s)\}$, so the optimal value of \eqref{eq:dro-ext} with $x$ fixed is
-$ G(x)=\min_{q\in Q(x)}\ \max_{k\in K}\Bigl\{h(x)+\sum_{s\in S}w_{ks}\,r_s(q_s)\Bigr\} $.
-For any $q\in Q(x)$ we have $r_s(q_s)\ge Q(x,\tau^s)$ for every $s$; since $w_{ks}\ge 0$, each term in the maximum is at least $C_k(x)$, hence $G(x)\ge\max_{k}C_k(x)$. 
-
-Conversely, choose $q_s^\star(x)\in\arg\min\{r_s(q):q \in Q(x,\tau^s)\}$ for each $s$. This choice does not depend on $k$, and with it every term equals $C_k(x)$ simultaneously, so $G(x)\le\max_k C_k(x)$. Therefore $G(x)=\max_k C_k(x)=\Psi_{m,d}(x)$ by Proposition~\ref{prop:supmax} and minimizing over $x\in X$ gives equal optimal values.
-
-Therefore, if $x^\star$ is optimal for BESO-DRO, then $(x^\star,\Psi_{m,d}(x^\star),q^\star(x^\star))$ is feasible for \eqref{eq:dro-ext} and attains its optimal value. Conversely, if $(x^\star,z^\star,q^\star)$ is optimal for \eqref{eq:dro-ext}, then $\Psi_{m,d}(x^\star)=G(x^\star)\le z^\star=\min_{x\in X}\Psi_{m,d}(x)$, so $x^\star$ is optimal for BESO-DRO.
-\end{proof}
-
-\begin{remark}
-Problem~\eqref{eq:dro-ext} has the same recourse variables as BESO-SAA, plus one scalar $z$, and replaces the single SAA objective by $m$ epigraph constraints. If each $r_s$ is linear and each $Q(x,\tau^s)$ is polyhedral, \eqref{eq:dro-ext} is an LP or MILP of essentially the same size as BESO-SAA. 
+Epigraph form of problem BESO-DRO and recourse shared with BESO-SAA
+\begin{remark} \label{remark:epigraph}
+	Following Proposition~\ref{prop:supmax}, BESO-DRO is proposed as $\min\{z: z\ge h(x)+\sum_{s} w_{ks}\,r_s(q_s),\ k\in K;\ q_s\in Q(x,\tau^s),\ s\in S;\ x\in X\}$. A single recourse vector 	$q_s$ per scenario serves all $k$: the weights are nonnegative, and a minimizer of $r_s$ over $Q(x,\tau^s)$ makes every constraint as tight as possible simultaneously. The model therefore has the recourse variables of BESO-SAA plus one variable and $m$ constraints, and it is an LP or MILP of essentially the same size when the recourse is linear.
 \end{remark}
 
-\begin{proposition}[Problem reduction]\label{prop:probred}
-Let $S_0=\{s\in S: w_{ks}=0, k\in K\}$ be the set of scenarios assigned zero weight by every generating distribution, thus never drawn. Removing from \eqref{eq:dro-ext} the variables $q_s$ and the constraints $q_s\in Q(x,\tau^s)$ for $s\in S_0$ leaves the optimal value and the set of optimal first-stage decisions unchanged.
-\end{proposition}
-
-\begin{proof}
-For $s\in S_0$ the variable $q_s$ has zero coefficient in every epigraph constraint; its only role is through $q_s\in Q(x,\tau^s)$, which is satisfiable for every $x\in X$ by relatively complete recourse. The reduced problem is thus the projection of \eqref{eq:dro-ext} that drops $q_s$, $s\in S_0$, and has the same feasible first-stage decisions and objective values.
-\end{proof}
-
 % ---- Probabilistic construction (needed to make the limits in d and m well defined) --------------------------
-We fix the following construction in order to define the limit proporties induced by $d$ and $m$, given the scenario pool and $p^{\mathrm{OA}}$. 
-Let $\{I_{k\ell}\}$, $k\in K$ and $1 \leq\ell\leq d$, be a set of independent random indices with $p(I_{k\ell}=s)=p^{\mathrm{OA}}_s$, $s\in S$. A resample $k$ of size $d$ consist of $I_{k1},\ldots,I_{kd}$, so that the weight \(w^{(d)}_{ks}\) is the relative frequency of scenario \(s\) in the \(k\)-th resample of size \(d\), 
-$\widehat P^{\,k}=\sum_{s\in S}w^{(d)}_{ks}\,\delta_{\tau^s}$ and $\mathcal U_{m,d}=\operatorname{conv}\{\widehat P^{\,1},\ldots,\widehat P^{\,m}\}$.
+Let $\{I_{k\ell}\}$, $k,\ell\ge 1$, be independent indices with $\Pr(I_{k\ell}=s)=p^{OA}_s$.
+Resample $k$ consists of $I_{k1},\dots,I_{kd}$, and $w_{ks}$, which depends on $d$, is the
+relative frequency of $s$ in it. Increasing $m$ adds resamples, and increasing $d$ adds draws to
+each of them. The two objectives compared are the BESO-SAA objective
+$\Phi(x)=\sum_{s}p^{OA}_s c(x,\tau^s)$ and the BESO-DRO objective
+$\Psi_{m,d}(x)=\max_{k\in K}C_k(x)$, with $C_k(x)=\sum_{s}w_{ks}c(x,\tau^s)$, which by
+Proposition~\ref{prop:supmax} is the worst-case expected cost over $\mathcal U_{m,d}$. Their
+optimal values are $z_{\mathrm{SAA}}=\min_{x\in X}\Phi(x)$ and $z_{m,d}=\min_{x\in X}\Psi_{m,d}(x)$.
 
-The number of resamples increases with $m$ and the number of draws within each resample increases with $d$.
-The BESO-SAA objective is $\Phi(x)=\sum_{s\in S}p_s^{\mathrm{OA}}c(x,\tau^s)$, $z_{\mathrm{SAA}}=\min_{x\in X}\Phi(x)$, $z_{m,d}=\min_{x\in X}\Psi_{m,d}(x)$, and $\mathcal P(\mathcal T)=\{\sum_{s\in S}\lambda_s\delta_{\tau^s}:\lambda\in\Pi_n\}$ is the set of all distributions supported on the scenario pool.
-
-\begin{proposition}[Monotonicity in $m$]\label{prop:monoton}
-For fixed \(d\), let \(\mathcal U_{m,d}\) be the convex hull of the first \(m\) distributions of a common sequence of generating distributions. Then, for every \(m\geq1\), $\mathcal U_{m,d}\subseteq\mathcal U_{m+1,d}$. Hence $\Psi_{m,d}(x)\le\Psi_{m+1,d}(x)$ for every $x\in X$, and $z_{m,d}\le z_{m+1,d}$.
+Monotonicity in $m$.
+\begin{proposition}\label{prop:mono-m}
+	For fixed $d$, $\mathcal U_{m,d}\subseteq\mathcal U_{m+1,d}$. Hence $\Psi_{m,d}(x)\le\Psi_{m+1,d}(x)$ 	for every $x\in X$, and $z_{m,d}\le z_{m+1,d}$.
 \end{proposition}
-
 \begin{proof}
-The generating set of $\mathcal U_{m+1,d}$ contains that of $\mathcal U_{m,d}$, and the convex hull is monotone with respect to inclusion. A supremum over a larger set is not smaller, which gives the pointwise inequality over $\Psi$ and taking the minimum over \(x\in X\) in the pointwise inequality yields \(z_{m,d}\leq z_{m+1,d}\).
+	The generators of $\mathcal U_{m,d}$ are among those of $\mathcal U_{m+1,d}$. A supremum over a
+	larger set is not smaller, and minimizing over $x$ preserves the inequality.
 \end{proof}
 
-\begin{proposition}[Convergence of scenario weights] \label{prop:weightconv}
-Fix $m$. For each $k\in K$, construct resamples of size $d$ using the first $d$ draws of an infinite i.i.d.\ sequence
-with probabilities $p^{\mathrm{OA}}$. Then, almost surely,
-$w_{ks}^{(d)}\longrightarrow p_s^{\mathrm{OA}}$ as $d\to\infty$, for all $k\in K,\ s\in S$.
+Convergence to BESO-SAA
+\begin{proposition}\label{prop:lim-d}
+	Let $X$ be finite and nonempty, and let $c(x,\tau^s)$ be finite for all $x\in X$ and $s\in S$. For
+	fixed $m$, as $d\to\infty$, almost surely $w_{ks}\to p^{OA}_s$ for all $k\in K$ and $s\in S$, and
+	$z_{m,d}\to z_{\mathrm{SAA}}$.
 \end{proposition}
-
 \begin{proof}
-The weight $w_{ks}^{(d)}$ is the relative frequency of scenario $s$ among the first $d$ draws of resample $k$.
-By the strong law of large numbers, this frequency converges almost surely to $p_s^{\mathrm{OA}}$.
-Since $K$ and $S$ are finite, the convergence holds simultaneously for all pairs $(k,s)$.
+	By the strong law of large numbers, each relative frequency converges almost surely, and
+	simultaneously for the finitely many pairs $(k,s)$. Hence $\Psi_{m,d}(x)\to\Phi(x)$ for every $x$,
+	and since $X$ is finite, $z_{m,d}\to z_{\mathrm{SAA}}$.
 \end{proof}
 
-\begin{proposition}[Convergence to BESO-SAA]\label{prop:DROSAA}
-Suppose that $X$ is finite and nonempty and that $c(x,\tau^s)$ is finite for every $x\in X$ and $s\in S$.
-Fix $m$, and construct each resample of size $d$ from the first $d$ draws of an infinite i.i.d.\ sequence with probabilities $p^{\mathrm{OA}}$. Then, almost surely $z_{m,d}\longrightarrow z_{\mathrm{SAA}} \qquad\text{as }d\to\infty$.
+Convergence to worst-scenario optimization
+\begin{proposition}\label{prop:lim-m}
+	Let $p^{OA}_s>0$ for all $s\in S$. For fixed $d$, almost surely
+	$z_{m,d}\to z_{\mathrm{rob}}=\min_{x\in X}\max_{s\in S}c(x,\tau^s)$ as $m\to\infty$.
 \end{proposition}
-
 \begin{proof}
-By the strong law of large numbers, $w_{ks}^{(d)}\to p_s^{\mathrm{OA}}$ almost surely, simultaneously for all $k\in K$ and $s\in S$.
-Consequently, for every $x\in X$,
-$
-\Psi_{m,d}(x) =\max_{k\in K}\sum_{s\in S}w_{ks}^{(d)}c(x,\tau^s)
-\longrightarrow
-\sum_{s\in S}p_s^{\mathrm{OA}}c(x,\tau^s) =\Phi(x).
-$
-Since $X$ is finite, taking minima preserves convergence, giving $z_{m,d}\to z_{\mathrm{SAA}}$ almost surely.
-\end{proof}
-
-\begin{proposition}[Convergence to worst-scenario optimization] \label{prop:DROrobust}
-Assume $p_s^{\mathrm{OA}}>0$ for every $s\in S$.
-Fix $d\ge1$, and let $\mathcal U_{m,d}$ be generated by the first $m$ independent resamples, each consisting of $d$ independent draws with probabilities $p^{\mathrm{OA}}$.
-Then, almost surely,
-$ z_{m,d}\longrightarrow z_{\mathrm{rob}} =\min_{x\in X}\max_{s\in S}c(x,\tau^s) \qquad\text{as }m\to\infty. $
-\end{proposition}
-
-\begin{proof}
-For each scenario $s$, a resample consists entirely of copies of $s$ with probability $(p_s^{\mathrm{OA}})^d>0$.
-Thus, almost surely, each scenario eventually appears as such a resample. Since $S$ is finite and previous resamples are retained, for all sufficiently large $m$ the maximum over resample expected costs equals the largest scenario cost, simultaneously for every $x\in X$.
-Hence $z_{m,d}=z_{\mathrm{rob}}$ for all sufficiently large $m$, almost surely.
+	A resample consists entirely of copies of $s$ with probability $(p^{OA}_s)^d>0$, so almost surely
+	every such resample eventually occurs. From then on, $\max_k C_k(x)=\max_s c(x,\tau^s)$ for every
+	$x$, and $z_{m,d}=z_{\mathrm{rob}}$.
 \end{proof}
 
 \begin{remark}[Conservativeness relative to BESO-SAA for finite $m$]
@@ -1392,7 +1344,6 @@ The bound in Proposition~\ref{prop:DROrobust} shows that the worst-scenario regi
 \end{remark}
 
 % Analysis of the impact of \kappa, the pool gets changed
-\providecommand{\Halmos}{\hfill$\square$}
 
 \subsection*{Effect of the store-level tilting parameter $\kappa$}
 
@@ -1434,7 +1385,7 @@ on $\kappa$.
 	$q\le q'$, the capacity constraints still hold. Moreover,
 	$q_{ij}\le\rho_j$, and $q_{ij}=0$ whenever $x_{ij}=0$, so that
 	$q_{ij}\le\rho_jx_{ij}$. Hence $(q,\epsilon)$ is feasible for $\rho$, and its
-	cost does not exceed that of $(q',\epsilon')$ because $h_i,M\ge 0$. \Halmos
+	cost does not exceed that of $(q',\epsilon')$ because $h_i,M\ge 0$. \QED
 \end{proof}
 
 \begin{proposition}[Monotonicity in $\kappa$]
@@ -1451,11 +1402,11 @@ on $\kappa$.
 	$e^{(\beta'-\beta)u_j^{(r)}}$, hence nondecreasing in $r$. Likelihood-ratio
 	ordering implies first-order stochastic dominance, that is,
 	$F_j(r;\beta')\le F_j(r;\beta)$ for all $r$. By \eqref{eq:coupling},
-	$\rho_j^s(\beta')\ge\rho_j^s(\beta)$. By Lemma~\ref{lem:recourse},
+	$\rho_j^s(\beta')\ge\rho_j^s(\beta)$. By Proposition~\ref{lem:recourse},
 	$c(x,\rho^s(\beta))$ is therefore nondecreasing in $\beta$ for every $x\in X$
 	and $s\in S$. The SAA objective $\Phi(x)$ and each $C_k(x)$ are combinations of these
 	costs with nonnegative weights that do not depend on $\kappa$. Taking the
-	maximum over $k$ and the minimum over $x$ preserves monotonicity. \Halmos
+	maximum over $k$ and the minimum over $x$ preserves monotonicity. \QED
 \end{proof}
 
 Without the coupling \eqref{eq:coupling}, the same argument shows that the pool
@@ -1476,13 +1427,13 @@ In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, allocation cost
 
 \begin{proof}{Proof.}
 	Every tilted scenario satisfies $\rho^{\min}\le\rho^s\le\rho^{\max}$, so
-	Lemma~\ref{lem:recourse} gives the bounds for each $c(x,\rho^s)$. They are
+	Proposition~\ref{lem:recourse} gives the bounds for each $c(x,\rho^s)$. They are
 	preserved by convex combinations and by the maximum over $k$. For the limit,
 	$F_j(r;\beta)\to 0$ as $\beta\to\infty$ for every $r$ with
 	$\hat q_j^{(r)}<\rho_j^{\max}$. Since $v_j^s>0$ almost surely and there are
 	finitely many pairs $(j,s)$, for $\beta$ large enough
 	$\rho^s(\beta)=\rho^{\max}$ for all $s\in S$. All scenarios then coincide, and
-	both objectives equal $c(x,\rho^{\max})$ whatever the weights. \Halmos
+	both objectives equal $c(x,\rho^{\max})$ whatever the weights. \QED
 \end{proof}
 
 The limit is the worst-case problem over the box
@@ -1526,7 +1477,7 @@ $\min_{x\in X}c(x,\rho^{\min})$.
 %	and equality of the two expectations forces $G=P_\beta$. The additive form of
 %	$\eta$ follows from the product structure of $P_\beta$ and $P_0$. Finally,
 %	$\eta'(\beta)=\beta\,\Lambda''(\beta)=\beta\,\mathrm{Var}_{P_\beta}(V)\ge 0$.
-%	%\Halmos
+%	%\QED
 %\end{proof}
 %
 %Proposition~\ref{prop:kl} links $\kappa$ to the $\phi$-divergence ambiguity sets of Ben-Tal et al. (2013). The worst case it describes is that of the total standardized demand, not of the recourse cost, and it concerns the sampling distribution rather than the finite pool drawn from it.
@@ -1581,7 +1532,7 @@ Finally, for $y=\sigma\varepsilon$, affine equivariance
 implies that the forecast error is $\sigma$ times
 the corresponding error on $\varepsilon$.
 Its mean squared value is therefore proportional to $\sigma^2$.
-\Halmos
+\QED
 \endproof
 
 Series characterized by greater predictive uncertainty, as captured by the scale parameter $\sigma$, thus produce proportionally wider bootstrap sets. Since $\kappa$ acts on standardized forecasts, the store-level tilt is unaffected by this increase in scale. With $b\geq 1$ and an unchanged center, the scenarios become $\bar y+b(\rho^s-\bar y)$, and the maximum demand considered for each store cannot decrease. By Proposition~8, the robust limit of Proposition~10 therefore provides protection against a wider range of demand realizations, i.e., greater predictive uncertainty automatically translates into greater protection against extreme demand realizations in the robust limit.
