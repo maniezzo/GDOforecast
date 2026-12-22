@@ -65,9 +65,35 @@
 
 \MakeOuterQuote{"}
 \def\UrlFont{\rmfamily}
-\newtheorem{proposition}{Proposition}
-\theoremstyle{remark}\newtheorem{remark}{Remark}
+%\newtheorem{proposition}{Proposition}
+%\theoremstyle{remark}\newtheorem{remark}{Remark}
 %%\unnumbered% uncomment this for unnumbered level heads
+% Optional: drop existing definitions if informs4 already declared them
+\let\proposition\relax
+\let\endproposition\relax
+\let\remark\relax
+\let\endremark\relax
+
+% 1. Upright text + tight spacing via custom environments with automatic numbering
+\newcounter{proposition}
+\newenvironment{proposition}[1][]{%
+	\refstepcounter{proposition}%
+	\par\vspace{1pt}\noindent
+	\textbf{Proposition~\theproposition\if\relax\detokenize{#1}\relax\else\ (#1)\fi. }%
+	\normalfont\ignorespaces
+}{%
+	\par\vspace{4pt}%
+}
+
+\newcounter{remark}
+\newenvironment{remark}[1][]{%
+	\refstepcounter{remark}%
+	\par\vspace{1pt}\noindent
+	\textbf{Remark~\theremark\if\relax\detokenize{#1}\relax\else\ (#1)\fi. }%
+	\normalfont\ignorespaces
+}{%
+	\par\vspace{4pt}%
+}
 
 \MANUSCRIPTNO{MNSC-0001-2024.00} % Management Science
 
@@ -510,7 +536,7 @@ The impact of the two parameters is described in the following, while formal pro
 For fixed $m$, increasing $d$ concentrates each distribution around the values 
 $\mathbb E[w_{ks}]=p_s^{\mathrm{OA}}$ and
 $\operatorname{Var}(w_{ks}) =\frac{p_s^{\mathrm{OA}}(1-p_s^{\mathrm{OA}})}{d}.$
-Thus, increasing $d$ eventually removes the distributional spread. This does not imply monotonicity for every finite realized sequence of resamples. Furthermore, increasing $d$ indefinitely makes BESO-DRO converge to BESO-SAA as the difference among resampled sets vanishes with size. Noting that for small $m$ BESO-DRO is more conservative than BESO-SAA only on average (see Appendix \ref{app:proofs}).
+Thus, increasing $d$ eventually removes the distributional spread. This does not imply monotonicity for every finite realized sequence of resamples. Furthermore, increasing $d$ indefinitely makes BESO-DRO converge to BESO-SAA as the difference among resampled sets vanishes with size. Noting that for small $m$ BESO-DRO is more conservative than BESO-SAA only on average (see Propositions \ref{prop:lim-d} and \ref{prop:lim-m} in Appendix \ref{app:proofs}).
 
 Increasing $m$, while retaining resamples, enlarges the ambiguity set: $\mathcal U_{m,d}\subseteq\mathcal U_{m+1,d}.$
 The worst-case objective is therefore pointwise nondecreasing, and its optimal value cannot decrease. 
@@ -1261,8 +1287,7 @@ Finally, $m$ and $d$ show no relevant differences. Costs and overloads are ident
 
 This Section provides theoretical results related to the models proposed in the main text.
 
-% analysis of the impact of m and d, pools are fixed
-The worst-case expected cost over the ambiguity set $\mathcal U_{m,d}$ is attained at one of its generating distributions, and therefore equals the largest of their expected costs.
+\medskip\noindent The worst-case expected cost over the ambiguity set $\mathcal U_{m,d}$ is attained at one of its generating distributions, and therefore equals the largest of their expected costs.
 \begin{proposition}\label{prop:supmax}
 	Suppose that, for every $x\in X$ and $s\in S$, the recourse problem
 	$R(x,\tau^s)=\min\{\,r_s(q): q\in Q(x,\tau^s)\}$ is feasible and attains its minimum. Then,
@@ -1270,7 +1295,7 @@ The worst-case expected cost over the ambiguity set $\mathcal U_{m,d}$ is attain
 	$\widehat P^{\,k}$.
 \end{proposition}
 
-\begin{proof}
+\proof{Proof.}
 	By definition of $\mathcal U_{m,d}$ as a convex hull, every $P\in\mathcal U_{m,d}$ can be
 	written as $P=\sum_{k\in K}\lambda_k\widehat P^{\,k}$ with $\lambda\in\Pi_m$. All
 	$\widehat P^{\,k}$ are supported on the finite pool $\mathcal T=\{\tau^1,\dots,\tau^n\}$, and
@@ -1283,232 +1308,103 @@ The worst-case expected cost over the ambiguity set $\mathcal U_{m,d}$ is attain
 	$
 	Equality holds for $\lambda_{k^*}=1$, where $k^*\in\arg\max_{k}C_k(x)$, and $\lambda_k=0$ for
 	$k\ne k^*$. Since $\widehat P^{\,k^*}\in\mathcal U_{m,d}$, the supremum is a maximum,
-	attained at a generating distribution.
-\end{proof}
-
-Epigraph form of problem BESO-DRO and recourse shared with BESO-SAA
+	attained at a generating distribution. \QED
+\endproof
+\medskip
 \begin{remark} \label{remark:epigraph}
 	Following Proposition~\ref{prop:supmax}, BESO-DRO is proposed as $\min\{z: z\ge h(x)+\sum_{s} w_{ks}\,r_s(q_s),\ k\in K;\ q_s\in Q(x,\tau^s),\ s\in S;\ x\in X\}$. A single recourse vector 	$q_s$ per scenario serves all $k$: the weights are nonnegative, and a minimizer of $r_s$ over $Q(x,\tau^s)$ makes every constraint as tight as possible simultaneously. The model therefore has the recourse variables of BESO-SAA plus one variable and $m$ constraints, and it is an LP or MILP of essentially the same size when the recourse is linear.
 \end{remark}
 
-% ---- Probabilistic construction (needed to make the limits in d and m well defined) --------------------------
-Let $\{I_{k\ell}\}$, $k,\ell\ge 1$, be independent indices with $\Pr(I_{k\ell}=s)=p^{OA}_s$.
-Resample $k$ consists of $I_{k1},\dots,I_{kd}$, and $w_{ks}$, which depends on $d$, is the
-relative frequency of $s$ in it. Increasing $m$ adds resamples, and increasing $d$ adds draws to
-each of them. The two objectives compared are the BESO-SAA objective
-$\Phi(x)=\sum_{s}p^{OA}_s c(x,\tau^s)$ and the BESO-DRO objective
-$\Psi_{m,d}(x)=\max_{k\in K}C_k(x)$, with $C_k(x)=\sum_{s}w_{ks}c(x,\tau^s)$, which by
-Proposition~\ref{prop:supmax} is the worst-case expected cost over $\mathcal U_{m,d}$. Their
-optimal values are $z_{\mathrm{SAA}}=\min_{x\in X}\Phi(x)$ and $z_{m,d}=\min_{x\in X}\Psi_{m,d}(x)$.
+% analysis of the impact of m and d, here pools are fixed
+\subsection*{Limit behavior defined by parameters $d$ and $m$}
+Let $\{I_{k\ell}\}$, $k,\ell\ge 1$, be independent indices such that $\Pr(I_{k\ell}=s)=p^{OA}_s$.
+Resample $k$ consists of $I_{k1},\dots,I_{kd}$, and $w_{ks}$, which depends on $d$, is the relative frequency of $s$ in it. Increasing $m$ adds resamples, and increasing $d$ adds draws to each of them. 
+The BESO-SAA objective is $\Phi(x)=\sum_{s}p^{OA}_s c(x,\tau^s)$ and the BESO-DRO objective $\Psi_{m,d}(x)=\max_{k\in K}C_k(x)$, with $C_k(x)=\sum_{s}w_{ks}c(x,\tau^s)$, which by Proposition~\ref{prop:supmax} is the worst-case expected cost over $\mathcal U_{m,d}$. Their optimal values are $z_{\mathrm{SAA}}=\min_{x\in X}\Phi(x)$ and $z_{\mathrm{DRO}}=\min_{x\in X}\Psi_{m,d}(x)$.
 
-Monotonicity in $m$.
+\medskip\noindent $z_{\mathrm{DRO}}$ monotonicity in $m$.
 \begin{proposition}\label{prop:mono-m}
-	For fixed $d$, $\mathcal U_{m,d}\subseteq\mathcal U_{m+1,d}$. Hence $\Psi_{m,d}(x)\le\Psi_{m+1,d}(x)$ 	for every $x\in X$, and $z_{m,d}\le z_{m+1,d}$.
+	For fixed $d$, $\mathcal U_{m,d}\subseteq\mathcal U_{m+1,d}$. Hence $\Psi_{m,d}(x)\le\Psi_{m+1,d}(x)$ 	for every $x\in X$, and $z_{\mathrm{DRO}}\le z_{m+1,d}$.
 \end{proposition}
-\begin{proof}
-	The generators of $\mathcal U_{m,d}$ are among those of $\mathcal U_{m+1,d}$. A supremum over a
-	larger set is not smaller, and minimizing over $x$ preserves the inequality.
-\end{proof}
+\proof{Proof.}
+	\ The generators of $\mathcal U_{m,d}$ are among those of $\mathcal U_{m+1,d}$. A supremum over a
+	larger set is not smaller, and minimizing over $x$ preserves the inequality.\QED
+\endproof
 
-Convergence to BESO-SAA
+\medskip\noindent BESO-DRO convergence to BESO-SAA
 \begin{proposition}\label{prop:lim-d}
 	Let $X$ be finite and nonempty, and let $c(x,\tau^s)$ be finite for all $x\in X$ and $s\in S$. For
 	fixed $m$, as $d\to\infty$, almost surely $w_{ks}\to p^{OA}_s$ for all $k\in K$ and $s\in S$, and
-	$z_{m,d}\to z_{\mathrm{SAA}}$.
+	$z_{\mathrm{DRO}}\to z_{\mathrm{SAA}}$.
 \end{proposition}
-\begin{proof}
-	By the strong law of large numbers, each relative frequency converges almost surely, and
+\proof{Proof.}
+	\ By the strong law of large numbers, each relative frequency converges almost surely, and
 	simultaneously for the finitely many pairs $(k,s)$. Hence $\Psi_{m,d}(x)\to\Phi(x)$ for every $x$,
-	and since $X$ is finite, $z_{m,d}\to z_{\mathrm{SAA}}$.
-\end{proof}
+	and since $X$ is finite, $z_{\mathrm{DRO}}\to z_{\mathrm{SAA}}$.\QED
+\endproof
 
-Convergence to worst-scenario optimization
+\medskip\noindent BESO-DRO convergence to worst-scenario optimization
 \begin{proposition}\label{prop:lim-m}
 	Let $p^{OA}_s>0$ for all $s\in S$. For fixed $d$, almost surely
-	$z_{m,d}\to z_{\mathrm{rob}}=\min_{x\in X}\max_{s\in S}c(x,\tau^s)$ as $m\to\infty$.
+	$z_{\mathrm{DRO}}\to z_{\mathrm{robust}}=\min_{x\in X}\max_{s\in S}c(x,\tau^s)$ as $m\to\infty$.
 \end{proposition}
-\begin{proof}
-	A resample consists entirely of copies of $s$ with probability $(p^{OA}_s)^d>0$, so almost surely
-	every such resample eventually occurs. From then on, $\max_k C_k(x)=\max_s c(x,\tau^s)$ for every
-	$x$, and $z_{m,d}=z_{\mathrm{rob}}$.
-\end{proof}
+\proof{Proof.}
+	\ A resample consists entirely of copies of $s$ with probability $(p^{OA}_s)^d>0$, so almost surely every such resample eventually occurs. From then on, $\max_k C_k(x)=\max_s c(x,\tau^s)$ for every $x$, and $z_{\mathrm{DRO}}=z_{\mathrm{rob}}$.\QED
+\endproof
 
-\begin{remark}[Conservativeness relative to BESO-SAA for finite $m$]
+
+\medskip\noindent Conservativeness of BESO-DRO relative to BESO-SAA for finite $m$
+\begin{remark}
 Since $\mathbb E[w^{(d)}_{ks}]=p^{\mathrm{OA}}_s$, we have $\mathbb E[C_k(x)]=\Phi(x)$, and therefore $\mathbb E[\Psi_{m,d}(x)]\ge\mathbb E[C_1(x)]=\Phi(x)$ for every $x$: for each fixed decision, on average over the resampling, BESO-DRO assigns at least as large an objective value as BESO-SAA. 
 However, for a given realization, $\mathcal U_{m,d}$ need not contain $\widehat P^{\mathrm{OA}}_n$, so $\Psi_{m,d}(x)<\Phi(x)$ is possible, especially for small $m$. 
-If strict dominance is desired, it suffices to add $\widehat P^{\mathrm{OA}}_n$ as an additional generator ($k=0$, with $w_{0s}=p^{\mathrm{OA}}_s$), at the cost of one extra epigraph constraint. Propositions~\ref{prop:supmax} - ~\ref{prop:DROrobust} continue to hold with this modification.
+If strict dominance is desired, it suffices to add $\widehat P^{\mathrm{OA}}_n$ as an additional generator ($k=0$, with $w_{0s}=p^{\mathrm{OA}}_s$), at the cost of one extra epigraph constraint. 
 \end{remark}
 
-\begin{remark}[Practical relevance of the limit in $m$]
-The bound in Proposition~\ref{prop:DROrobust} shows that the worst-scenario regime is only of theoretical interest. For instance, with $n=50$ scenarios, uniform $p^{\mathrm{OA}}$ and $d=10$, one has $\mathbb E[m_0]\ge 50^{10}\approx10^{17}$. For realistic $m$, conservativeness is therefore governed by how far the realized generators spread around $\widehat P^{\mathrm{OA}}_n$, which is of order $d^{-1/2}$ in each coordinate by the multinomial central limit theorem.
-\end{remark}
-
-% Analysis of the impact of \kappa, the pool gets changed
-
-\subsection*{Effect of the store-level tilting parameter $\kappa$}
-
-Let $\beta=\ln\kappa$. For store $j\in J$, let
-$\hat q_j^{(1)}\le\dots\le\hat q_j^{(n)}$ be the untilted bootstrap forecasts
-in nondecreasing order and $u_j^{(1)}\le\dots\le u_j^{(n)}$ their standardized
-values, with $u_j^{(r)}=0$ for all $r$ if $\sigma_j=0$. Here $\sigma_j^2$ is the
-variance with divisor $n$. The sampling probabilities and their distribution
-function are
-$
-\pi_j^{(r)}(\beta)=\frac{e^{\beta u_j^{(r)}}}{\sum_{t=1}^{n}e^{\beta u_j^{(t)}}},
-\qquad F_j(r;\beta)=\sum_{t\le r}\pi_j^{(t)}(\beta).
-$
-To compare different values of $\kappa$, we couple the tilted pools through
-common random numbers. Let $v_j^s$, $j\in J$, $s\in S$, be independent random
-variables uniformly distributed on $(0,1)$, and set
-\begin{equation}
-	\rho_j^s(\beta)=\hat q_j^{(r)},\qquad r=\min\{t: F_j(t;\beta)\ge v_j^s\}.
-	\label{eq:coupling}
+% Analysis of the impact of \kappa, here the pool gets changed
+\subsection*{Effect of the store-level tilting parameter $\kappa$.}
+To compare values of $\kappa$, we use common random numbers when drawing the tilted pools. For store $j$, let $\hat q^{(1)}_j\le\dots\le\hat q^{(n)}_j$ be the untilted forecasts in nondecreasing order, with tilted probabilities $\pi^{(r)}_j(\kappa)$ given by~(1). Given independent uniform variables $v^s_j$ on $(0,1)$, scenario $s$ assigns to store $j$ the forecast
+\begin{equation}\label{eq:coupling}
+	\rho^s_j(\kappa)=\hat q^{(r)}_j,\qquad
+	r=\min\Bigl\{t:\textstyle\sum_{t'\le t}\pi^{(t')}_j(\kappa)\ge v^s_j\Bigr\}.
 \end{equation}
-The resampling in \ref{Subsec:resampling} is applied for every $\kappa>0$, including
-$\kappa=1$. We write $c(x,\rho)=h(x)+Q(x,\rho)$, where $h(x)=\sum_{i,j}c_{ij}x_{ij}$ and
-$Q(x,\rho)$ is the optimal value of the recourse problem in formulation (SAA) for integer demand
-$\rho\ge 0$, with $h_i\ge 0$, $M\ge 0$, and capacities $Q_i$ that do not depend
-on $\kappa$.
+This is the resampling of Section~4.1.1, applied here also for $\kappa=1$. We write $c(x,\rho)=h(x)+R(x,\rho)$, where $R(x,\rho)$ is the optimal recourse cost of formulation (SAA) for integer demand $\rho\ge 0$, with $h_i,M\ge 0$ and fixed capacities.
 
-\begin{proposition}[Monotonicity of the recourse cost]
-	\label{lem:recourse}
-	For every $x\in X$, $\rho\le\rho'$ componentwise implies
-	$Q(x,\rho)\le Q(x,\rho')$.
+\medskip\noindent Effect of $\kappa$.
+\begin{proposition} \label{prop:kappa}
+	\ 
+	\begin{enumerate}
+		\item[(i)] For every $x\in X$, $\rho\le\rho'$ implies $R(x,\rho)\le R(x,\rho')$.
+		\item[(ii)] If the weights $p^{OA}$ and the resampling indices defining
+		$w_{ks}$ do not depend on $\kappa$ (e.g., with $\mu=\gamma=0$), then every $\rho^s_j(\kappa)$ is nondecreasing in $\kappa$, and so are $z_{\mathrm{SAA}}(\kappa)$ and $z_{\mathrm{DRO}}(\kappa)$.
+		\item[(iii)] For any weights, almost surely $z_{\mathrm{SAA}}(\kappa)=z_{\mathrm{DRO}}(\kappa)=\min_{x\in X}c(x,\rho^{\max})$ for all	sufficiently large $\kappa$, where $\rho^{\max}_j=\hat q^{(n)}_j$.
+	\end{enumerate}
 \end{proposition}
 
-\begin{proof}{Proof.}
-	Let $(q',\epsilon')$ be an optimal recourse solution for $\rho'$. For each store
-	$j$, remove $\rho'_j-\rho_j$ integer units from the values
-	$\epsilon'_j$ and $q'_{ij}$, $i\in I$, keeping all of them nonnegative. This is
-	possible because $\epsilon'_j+\sum_i q'_{ij}=\rho'_j\ge\rho'_j-\rho_j$. The
-	resulting $(q,\epsilon)$ satisfies $\sum_i q_{ij}+\epsilon_j=\rho_j$. Since
-	$q\le q'$, the capacity constraints still hold. Moreover,
-	$q_{ij}\le\rho_j$, and $q_{ij}=0$ whenever $x_{ij}=0$, so that
-	$q_{ij}\le\rho_jx_{ij}$. Hence $(q,\epsilon)$ is feasible for $\rho$, and its
-	cost does not exceed that of $(q',\epsilon')$ because $h_i,M\ge 0$. \QED
-\end{proof}
+\proof{Proof.}
+	\ (i) Take an optimal recourse for $\rho'$ and, for each store $j$, reduce its deliveries and slack
+	by a total of $\rho'_j-\rho_j$ units, keeping them nonnegative. Capacities still hold, deliveries
+	remain zero where $x_{ij}=0$ and do not exceed $\rho_j$, so the result is feasible for $\rho$, and
+	its cost is not larger because $h_i,M\ge 0$.\\
+	(ii) For $\kappa'>\kappa$, the ratio $\pi^{(r)}_j(\kappa')/\pi^{(r)}_j(\kappa)$ is proportional to
+	$(\kappa'/\kappa)^{u^{(r)}_j}$, which is nondecreasing in $r$ because the standardized forecasts
+	increase with $r$. This likelihood-ratio ordering makes the cumulative sums
+	in~\eqref{eq:coupling} smaller, so $\rho^s_j(\kappa')\ge\rho^s_j(\kappa)$. By (i), each
+	$c(x,\rho^s)$ is nondecreasing in $\kappa$. The objectives $\Phi$ and $C_k$ combine these costs
+	with nonnegative weights independent of $\kappa$, and the maximum over $k$ and the minimum over $x$
+	preserve monotonicity.
+	(iii) As $\kappa\to\infty$, the cumulative sums in~\eqref{eq:coupling} vanish for every rank whose
+	forecast is below $\hat q^{(n)}_j$. Since $v^s_j>0$ almost surely and the pairs $(j,s)$ are finite,
+	all scenarios equal $\rho^{\max}$ for $\kappa$ large enough, and both objectives equal
+	$c(x,\rho^{\max})$ whatever the weights. \QED
+\endproof
 
-\begin{proposition}[Monotonicity in $\kappa$]
-	\label{prop:mono}
-	Suppose that the scenario weights $p_s^{OA}$ do not depend on $\kappa$ (for
-	instance, $\mu=\gamma=0$) and that the resampling indices defining $w_{ks}$ are
-	held fixed. Then every $\rho_j^s(\beta)$ is nondecreasing in $\kappa$, and so
-	are the optimal values $z_{SAA}(\kappa)$ and $z_{m,d}(\kappa)$.
-\end{proposition}
+The limit in (iii) is the box-robust problem over the range of the bootstrap forecasts, see \cite{S73}. The behavior in Table \ref{tab:results}, where allocation cost rises and overloads fall as $\kappa$ goes from 0.5 to 2, agrees with (ii).
 
-\begin{proof}{Proof.}
-	For $\beta'>\beta$, the ratio
-	$\pi_j^{(r)}(\beta')/\pi_j^{(r)}(\beta)$ is proportional to
-	$e^{(\beta'-\beta)u_j^{(r)}}$, hence nondecreasing in $r$. Likelihood-ratio
-	ordering implies first-order stochastic dominance, that is,
-	$F_j(r;\beta')\le F_j(r;\beta)$ for all $r$. By \eqref{eq:coupling},
-	$\rho_j^s(\beta')\ge\rho_j^s(\beta)$. By Proposition~\ref{lem:recourse},
-	$c(x,\rho^s(\beta))$ is therefore nondecreasing in $\beta$ for every $x\in X$
-	and $s\in S$. The SAA objective $\Phi(x)$ and each $C_k(x)$ are combinations of these
-	costs with nonnegative weights that do not depend on $\kappa$. Taking the
-	maximum over $k$ and the minimum over $x$ preserves monotonicity. \QED
-\end{proof}
 
-Without the coupling \eqref{eq:coupling}, the same argument shows that the pool
-obtained with a larger $\kappa$ is stochastically larger. If $p^{OA}$ depends on
-$\kappa$ through $f_s$ and $g_s$, the conclusion is not guaranteed.
-
-In Table \ref{tab:results}, as $\kappa$ goes from 0.5 to 1 to 2, allocation cost rises and true overload falls. This agrees with the direction of Proposition \ref{prop:mono}.
-
-\begin{proposition}[Box bounds and limit in $\kappa$]
-	\label{prop:box}
-	Let $\rho_j^{\min}=\hat q_j^{(1)}$ and $\rho_j^{\max}=\hat q_j^{(n)}$. For all
-	$\kappa>0$, $\mu$, $\gamma$, $m$, $d$ and $x\in X$,
-	both the SAA objective $\Phi(x)$ and the DRO objective $\Psi_{m,d}(x)$ lie in
-	$[c(x,\rho^{\min}),\,c(x,\rho^{\max})]$. Moreover, almost surely there exists
-	$\bar\kappa$ such that, for all $\kappa\ge\bar\kappa$,
-	$ z_{SAA}(\kappa)=z_{m,d}(\kappa)=\min_{x\in X}c(x,\rho^{\max}) $.
-\end{proposition}
-
-\begin{proof}{Proof.}
-	Every tilted scenario satisfies $\rho^{\min}\le\rho^s\le\rho^{\max}$, so
-	Proposition~\ref{lem:recourse} gives the bounds for each $c(x,\rho^s)$. They are
-	preserved by convex combinations and by the maximum over $k$. For the limit,
-	$F_j(r;\beta)\to 0$ as $\beta\to\infty$ for every $r$ with
-	$\hat q_j^{(r)}<\rho_j^{\max}$. Since $v_j^s>0$ almost surely and there are
-	finitely many pairs $(j,s)$, for $\beta$ large enough
-	$\rho^s(\beta)=\rho^{\max}$ for all $s\in S$. All scenarios then coincide, and
-	both objectives equal $c(x,\rho^{\max})$ whatever the weights. \QED
-\end{proof}
-
-The limit is the worst-case problem over the box
-$[\rho^{\min},\rho^{\max}]$, in the spirit of Soyster (1973). It complements
-Proposition 7: letting $m\to\infty$ yields the worst scenario within a given
-pool, which by Proposition~\ref{prop:box} is never more costly than the upper
-corner of the box. Symmetrically, as $\kappa\to 0$ both values approach
-$\min_{x\in X}c(x,\rho^{\min})$.
-
-%For the next result, let $\Omega=\{1,\dots,n\}^{|J|}$ collect the choices of one replicate per store, let $P_0$ be the uniform distribution on $\Omega$, let $P_\beta=\bigotimes_{j\in J}\pi_j(\beta)$, and let
-%$V(\omega)=\sum_{j\in J}u_j^{(\omega_j)}$, with replicates indexed as in the sorted
-%order above.
-
-%\begin{proposition}[Relative entropy characterization]
-%	\label{prop:kl}
-%	For $\kappa\ge 1$, $P_\beta$ is the unique distribution maximizing
-%	$\mathbb{E}_G[V]$ within the ball
-%	$ \{G:\ D_{KL}(G\,\|\,P_0)\le\eta(\beta)\} $ ,
-%	where $G$ ranges over the distributions on $\Omega$ and
-%	$ \eta(\beta)=D_{KL}(P_\beta\,\|\,P_0)
-%	  =\sum_{j\in J}D_{KL}\big(\pi_j(\beta)\,\|\,\mathrm{Unif}\{1,\dots,n\}\big).
-%	$
-%	The radius $\eta$ is nondecreasing in $\beta\ge 0$.
-%\end{proposition}
-%
-%\begin{proof}{Proof.}
-%	For $\beta=0$ the ball reduces to $\{P_0\}$. Let $\beta>0$ and
-%	$\Lambda(\beta)=\ln\mathbb{E}_{P_0}[e^{\beta V}]$, so that
-%	$P_\beta(\omega)=P_0(\omega)e^{\beta V(\omega)-\Lambda(\beta)}$. For any $G$,
-%	$
-%	D_{KL}(G\,\|\,P_\beta)
-%	=D_{KL}(G\,\|\,P_0)-\beta\,\mathbb{E}_G[V]+\Lambda(\beta)\ge 0 .
-%	$
-%	Setting $G=P_\beta$ gives
-%	$\eta(\beta)=\beta\,\mathbb{E}_{P_\beta}[V]-\Lambda(\beta)$. Hence, if
-%	$D_{KL}(G\,\|\,P_0)\le\eta(\beta)$,
-%	$
-%	\beta\big(\mathbb{E}_{P_\beta}[V]-\mathbb{E}_G[V]\big)
-%	\ge D_{KL}(G\,\|\,P_\beta)\ge 0,
-%	$
-%	and equality of the two expectations forces $G=P_\beta$. The additive form of
-%	$\eta$ follows from the product structure of $P_\beta$ and $P_0$. Finally,
-%	$\eta'(\beta)=\beta\,\Lambda''(\beta)=\beta\,\mathrm{Var}_{P_\beta}(V)\ge 0$.
-%	%\QED
-%\end{proof}
-%
-%Proposition~\ref{prop:kl} links $\kappa$ to the $\phi$-divergence ambiguity sets of Ben-Tal et al. (2013). The worst case it describes is that of the total standardized demand, not of the recourse cost, and it concerns the sampling distribution rather than the finite pool drawn from it.
-
-%\begin{remark}[Calibration of $\kappa$]
-%	Let $J^+=\{j\in J:\sigma_j>0\}$ and
-%	$\Lambda_j(\beta)=\ln\big(\frac1n\sum_r e^{\beta u_j^{(r)}}\big)$. For
-%	$j\in J^+$, $\Lambda_j'(0)=0$, $\Lambda_j''(0)=1$ and
-%	$\Lambda_j'''(0)=\zeta_j$, the skewness of the forecasts of store $j$.
-%	Consequently, as $\beta\to 0$, the mean of the tilted distribution of store $j$ exceeds the untilted mean by
-%	$ \sigma_j\Big(\beta+\tfrac12\zeta_j\beta^2+O(\beta^3)\Big) $
-%	and $\eta(\beta)=\tfrac12|J^+|\beta^2+O(\beta^3)$. For a given $\kappa$, the
-%	radius therefore grows with the number of stores; keeping it approximately
-%	constant across instance sizes requires $\beta$ of order $|J^+|^{-1/2}$.
-%\end{remark}
-
-% Reference to add:
-% Soyster AL (1973) Convex programming with set-inclusive constraints and
-% applications to inexact linear programming. Operations Research
-% 21(5):1154--1157.
-
-% =====================================================================
-% Appendix C -- short block linking predictability and boostset variance
-% Replaces the longer "Effect of forecast dispersion" proposal.
-% Place after Proposition 10. Numbers refer to the current manuscript.
-% =====================================================================
-
-\paragraph{Predictability and boostset variance.}
+\subsection*{Predictability and boostset variance.}
 Let $y=(y_1,\dots,y_T)$ be the series to which MEB is applied, the prewhitened series in our experiments, and let $y^r$ denote its $r$-th bootstrap replicate.
 
-\begin{proposition}[Scale equivariance of the boostset]
+\medskip\noindent Scale equivariance of the boostset.
+\begin{proposition}
 	\label{prop:scale}
 	Consider two series $y$ and $y'$ belonging to the same location--scale family, $y=\mu+\sigma\varepsilon$ and $y'=\mu'+\sigma'\varepsilon'$, where $\varepsilon$ and $\varepsilon'$ are identically distributed stochastic processes with zero mean and unit	variance. We can couple them through a common $\varepsilon$, as in \ref{eq:coupling}, obtaining $y'=c+b\,y$ with $b=\sigma'/\sigma>0$.
 	
@@ -1520,7 +1416,7 @@ Let $y=(y_1,\dots,y_T)$ be the series to which MEB is applied, the prewhitened s
 \end{proposition}
 
 \proof{Proof.}
-Coupling the two series through a common $\varepsilon$ gives $y'=c+by$, with $c=\mu'-b\mu$.
+\ Coupling the two series through a common $\varepsilon$ gives $y'=c+by$, with $c=\mu'-b\mu$.
 
 For $b>0$, the sorting permutation inside MEB is unchanged and the trimmed mean used to extend the tails is multiplied by $b$. Consequently, the order statistics, interval endpoints and mean-preserving interval means are all multiplied by $b$ and shifted by $c$.
 Using the same uniform draws, linear interpolation and the mean-preserving correction preserve this transformation, while the sampled values are rearranged in each bootstrap replicate according to the original ranking of the observations, which is unchanged by the affine transformation.
@@ -1528,16 +1424,15 @@ Hence $y'^{\,r}=c+by^r$ for every replicate $r$, and the variance across replica
 
 The affine equivariance of the forecasting operator ensures that $\hat q'^{\,r}_j=c+b\hat q^{\,r}_j$, and therefore $\hat q'^{\,r}_j-\bar q'_j = b(\hat q^{\,r}_j-\bar q_j)$, thus, the variance of the bootstrap forecasts is also multiplied by $b^2$.
 
-Finally, for $y=\sigma\varepsilon$, affine equivariance
-implies that the forecast error is $\sigma$ times
-the corresponding error on $\varepsilon$.
-Its mean squared value is therefore proportional to $\sigma^2$.
+Finally, for $y=\sigma\varepsilon$, affine equivariance implies that the forecast error is $\sigma$ times
+the corresponding error on $\varepsilon$. Its mean squared value is therefore proportional to $\sigma^2$.
 \QED
 \endproof
 
 Series characterized by greater predictive uncertainty, as captured by the scale parameter $\sigma$, thus produce proportionally wider bootstrap sets. Since $\kappa$ acts on standardized forecasts, the store-level tilt is unaffected by this increase in scale. With $b\geq 1$ and an unchanged center, the scenarios become $\bar y+b(\rho^s-\bar y)$, and the maximum demand considered for each store cannot decrease. By Proposition~8, the robust limit of Proposition~10 therefore provides protection against a wider range of demand realizations, i.e., greater predictive uncertainty automatically translates into greater protection against extreme demand realizations in the robust limit.
 
-\begin{remark}[Series length]
+\medskip\noindent Series length
+\begin{remark}
 	The length of the observed series also affects the dispersion of the boostset. Shorter series provide less information about the underlying distribution and tend to produce more dispersed bootstrap replicates. Standard asymptotic arguments based on sample quantiles suggest that this variability is approximately inversely proportional to the series length $T$. This is a heuristic indication rather than a theoretical guarantee, and MEB may underestimate parameter uncertainty for very short series. 	
 \end{remark}
 
