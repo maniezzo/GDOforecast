@@ -111,7 +111,7 @@
 % Management Science section
 \RUNAUTHOR{Fenga and Maniezzo}
 \RUNTITLE{Bootstrap Enhanced Scenario Optimization}
-\TITLE{Bootstrap Enhanced Scenario Optimization, a Case Study in City Logistics}
+\TITLE{Bootstrap-Enhanced Scenario Optimization with an Application to Urban Distribution Planning}
 \ARTICLEAUTHORS{%
 %\AUTHOR{John Doe,\textsuperscript{a} Jane Smith,\textsuperscript{b}}
 %\AFF{\textsuperscript{a}Department of Industrial Engineering, University of XYZ, \EMAIL{john.doe@xyz.edu; \textsuperscript{b}Department of Computer Science, University of ABC, \EMAIL{jane.smith@abc.edu}} 
@@ -157,7 +157,7 @@ We also show that unbiased but more uncertain inputs lead to more conservative p
 
 \section{Introduction} \label{Sec:intro}
 
-Many decisions must be taken before the parameters that determine their cost are known. Stochastic programming and distributionally robust optimization (DRO) address this setting by optimizing against, respectively, a probability distribution of those parameters or a set of such distributions. Both take as given something that in practice has to be constructed from data. The construction is particularly delicate when uncertain parameters are observed only through short time series, typically characterized by trend, seasonality or structural change. Parametric assumptions are then difficult to justify, and past observations cannot be treated as independent draws from the distribution that will govern the decision period. This raises the question that we address: how should scenarios, their probabilities and a protection against distributional error be obtained from data of this kind?
+Many decisions must be taken before the parameters that determine their cost are known. Stochastic programming and distributionally robust optimization (DRO) address this setting by optimizing against, respectively, a probability distribution of those parameters or a set of such distributions. Both take as given something that in practice has to be constructed from data. The construction is particularly delicate when uncertain parameters are observed only through short time series, typically characterized by trend, seasonality or structural change. Parametric assumptions are then difficult to justify, and past observations cannot be treated as independent draws from the distribution that will govern the decision period. This raises the question that we address: how should scenarios, their probabilities and protection against distributional error be obtained from data of this kind?
 
 We propose \emph{Bootstrap Enhanced Scenario Optimization} (BESO), a general framework that leads from a collection of time series to a scenario-based stochastic or distributionally robust model. For each series, the maximum entropy bootstrap \citep{Vinod2006} generates replicates that retain the rank ordering of the observations; a forecasting model is fitted to each replicate, and the resulting forecasts define the scenarios. The framework prescribes neither the forecasting model nor the structure of the optimization problem. It requires that scenario costs can be evaluated and that a problem-dependent cost score, such as the value of a relaxation or of a heuristic solution, can be computed before optimization.
 
@@ -189,7 +189,7 @@ A scenario-based model of decision making under uncertainty embodies three choic
 
 \paragraph{Scenario generation. }\label{sec:lit-generation}
 
-Stochastic programming with recourse represents uncertainty through a probability distribution of the unknown parameters \citep{Beale1955,Dantzig1955}, which in computations is usually replaced by a finite set of scenarios. Sample average approximation (SAA) draws them from the distribution, or uses the observations themselves, with equal weights \citep{ShapiroHomem1998}. Other methods construct a small set of scenarios that matches selected statistical properties \citep{HoylandWallace2001}, or that is close to a reference distribution in a probability metric \citep{Dupacova2003}. When covariates are observed, predictive prescriptions replace uniform weights with weights learned from the data, so as to approximate the conditional distribution of the uncertain parameters \citep{BertsimasKallus2020}; \citet{Sadana2025} survey this broader field of contextual optimization.
+Stochastic programming with recourse represents uncertainty through a probability distribution of the unknown parameters \citep{Beale1955,D55}, which in computations is usually replaced by a finite set of scenarios. Sample average approximation (SAA) draws them from the distribution, or uses the observations themselves, with equal weights \citep{ShapiroHomem1998}. Other methods construct a small set of scenarios that matches selected statistical properties \citep{HoylandWallace2001}, or that is close to a reference distribution in a probability metric \citep{Dupacova2003}. When covariates are observed, predictive prescriptions replace uniform weights with weights learned from the data, so as to approximate the conditional distribution of the uncertain parameters \citep{BertsimasKallus2020}; \citet{Sadana2025} survey this broader field of contextual optimization.
 
 Demand series that are short and nonstationary, a common occurrence in actual applications, fit these schemes poorly, since past observations can be considered neither independent nor identically distributed. Resampling offers an alternative. The maximum entropy bootstrap \citep[MEB;][]{Vinod2006,VL09} generates replicates of a time series that retain the rank ordering of the observations, without requiring stationarity or the choice of a block length. In forecasting, bootstrap aggregating improves the accuracy of exponential smoothing \citep{Bergmeir2016}, mainly because it mitigates model uncertainty \citep{Petropoulos2018}; in stochastic optimization, bagging has been used to bound optimality gaps from independent data \citep{LamQian2018}. In these contexts the replicates are ultimately aggregated. We retain them individually: the forecasting model is refitted on each replicate, and the resulting forecasts form the scenario pool.
 
@@ -248,7 +248,7 @@ Table~\ref{tab:positioning} compares our approach with the closest methodologica
 
 \section{The store allocation test case} \label{Sec:testcase}
 
-The test case, makes use of data that comes from an LSRT company that manages multiple retail stores in a large city in northern Italy, and was originally proposed in \citet{MZ23} for a different application that did not involve stochastic models. In this case, 52 stores provided aggregate sales time series data spanning at least 45 months prior to the forecast period, which is set at a three-month horizon, as detailed in the following. Each store maintains a small inventory, replenished by deliveries from one of four different distribution centers (DCs) in the area. The products are categorized into three lines: fresh, dry, and household. In this context, the focus has been exclusively on the logistics of dry and household goods, including product categories ranging from personal care items to basic electronics, from household goods to holiday decorations. For these product lines, DCs are required to maintain an aggregate inventory sufficient to cover a demand for a period of two weeks.
+The case study, makes use of data that comes from an LSRT company that manages multiple retail stores in a large city in northern Italy, and was originally proposed in \citet{MZ23} for a different application that did not involve stochastic models. In this case, 52 stores provided aggregate sales time series data spanning at least 45 months prior to the forecast period, which is set at a three-month horizon, as detailed in the following. Each store maintains a small inventory, replenished by deliveries from one of four different distribution centers (DCs) in the area. The products are categorized into three lines: fresh, dry, and household. In this context, the focus has been exclusively on the logistics of dry and household goods, including product categories ranging from personal care items to basic electronics, from household goods to holiday decorations. For these product lines, DCs are required to maintain an aggregate inventory sufficient to cover two weeks of demand.
 
 The supply chain consists of a large distribution center (DC) in the northern suburbs of the city, a smaller DC in the south, and two small satellite facilities closer to the city center. The satellites have limited storage capacity, but they offer lower-cost and more timely service to the majority of the city's stores.  Notably, the three smaller DCs are owned by the company, whereas the fourth DC is situated in a leased facility.
 We are concerned only with the DC-to-store part of the network. Each store must be allocated to a DC so that the total monthly demand assigned to it does not exceed its effective monthly service capacity. This capacity is derived from the available storage space under the two-week inventory coverage requirement, accounting also for any local handling limits. It is assumed that the global handling and transportation capacities will always be sufficient to meet the aggregated demand. Both storage capacities and requests are quantified in terms of pallets, with no further granularity at this level. At the level of abstraction of interest, the cost of servicing a store from a DC is assessed based on the travel time required to transport goods between the two entities, independently of pallet volume. Freight consolidation and routing choices are left to a subsequent operational refinement. The alignment of transportation and rental costs was preprocessed prior to our involvement.
@@ -429,7 +429,7 @@ is equivalent to $\displaystyle \min_x \max_{k\in K} C_k(x). $
 
 %Possibile teorema, le variabili q_s hanno un valore unico su tutti gli scenari.
 
-Furthermore, notice that max can easily be linearized when the first-stage model and scenario recourse admit such representations, giving rise to an {\em epigraph reformulation} of the problem. If each \(C_k(x)\) comes from a linear or MILP recourse structure and includes the total cost, it is sufficient to introduce one continuous variable, for example $z$, and solve $\{\min z $ subject to $z \geq h(x) + \sum_{s\in S} w_{ks} r(q_s), k\in K\}$ where the $q_s \in Q(x, \tau^s)$, $s\in S$, are recourse variables. Note that since all weights are nonnegative and the optimal recourse for scenario $s$ is the same in every $C_k$ the recourse variables can be shared across all $k$ and the DRO requires only $m$ extra constraints over SAA, as shown in the use case reported in Section \ref{Sec:BESO2ech}.
+Furthermore, notice that max can easily be linearized when the first-stage model and scenario recourse admit such representations, giving rise to an {\em epigraph reformulation} of the problem. If each \(C_k(x)\) comes from a linear or MILP recourse structure and includes the total cost, it is sufficient to introduce one continuous variable, for example $z$, and solve $\{\min z $ subject to $z \geq h(x) + \sum_{s\in S} w_{ks} r(q_s), k\in K\}$ where the $q_s \in Q(x, \tau^s)$, $s\in S$, are recourse variables. Note that since all weights are nonnegative and the optimal recourse for scenario $s$ is the same in every $C_k$ the recourse variables can be shared across all $k$ and the DRO requires only $m$ extra constraints over SAA, as shown in the case study reported in Section \ref{Sec:BESO2ech}.
 The DRO objective becomes $\displaystyle  \min_x\max_{k\in K} \sum_{s=1}^{n} w_{ks}c(x,\tau^s)$. 
 Further, note that the $w_{ks}$ are computed before the final optimization and passed to a solver as fixed numerical coefficients.
 
@@ -453,7 +453,7 @@ We conclude the presentation by summarizing the three decision models we can der
 \section{BESO for store allocation} \label{Sec:BESO2ech}
 
 The theoretical framework presented in Section \ref{Sec:BESOtheory} has been specified for the SAP problem described in Section \ref{Sec:testcase}.
-The predictive module produces objective-aware probabilities and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and allocation restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC allocations while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double allocations considered in our test case. The formulation is as follows.
+The predictive module produces objective-aware probabilities and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and allocation restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC allocations while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double allocations considered in our case study. The formulation is as follows.
 
 \begin{align}
 	&(SAP) & z_{SAP} = \textbf{min } & \sum_{i \in I} \sum_{j \in J} ( c_{ij}x_{ij} + h_i q_{ij} ) \label{ALLobj}\\
@@ -466,8 +466,8 @@ The predictive module produces objective-aware probabilities and point forecasts
 \end{align}
 
 The notation used in the model is as follows:
-	$J$: index set of stores, $|J|=52$ in the use case,
-	$I$: index set of DCs, $|I|=4$ in the use case,
+	$J$: index set of stores, $|J|=52$ in the case study,
+	$I$: index set of DCs, $|I|=4$ in the case study,
 	$c_{ij}$: global cost for allocating retailer $j \in J$ to DC $i \in I$,
 	$Q_i$: storage capacity of DC $i \in I$, i.e., maximum monthly demand, measured in handled pallets, that DC \(i\) can serve under its handling and storage limits,
 	$h_i$: unit handling and storage cost of DC $i \in I$,
@@ -477,7 +477,7 @@ The notation used in the model is as follows:
 	$q_{ij}$: integer decision variable representing the amount (number of pallets) of request of retailer $j$ provided from DC $i$.
 
 {\clubpenalty=50 \widowpenalty=50
-The capacity of the external DC $Q_{ext}$, $ext \in I$, is an external parameter in case of specific what-if simulation, it is computed \textit{ex post} as its assigned load in case of its optimization, in which case the corresponding constraint \ref{ALLcapacity} is defined on set $I^* = I \backslash ext$. The constraints in equation \ref{ALLnumserv} are formulated as equalities due to the need to assess the impact of allowing specific splits in 'what if' scenarios. However, if equalities are not of interest, these constraints could be replaced by $1 \leq \sum_{i \in I} x_{ij} \leq b_j$ inequalities and anyway an assignment with no transported goods is allowed by the formulation.
+The capacity of the external DC $Q_{ext}$, $ext \in I$, is an external parameter in case of specific what-if simulation, it is computed \textit{ex post} as its assigned load in case of its optimization, in which case the corresponding constraint \ref{ALLcapacity} is defined on set $I^* = I \backslash \{ext\}$. The constraints in equation \ref{ALLnumserv} are formulated as equalities due to the need to assess the impact of allowing specific splits in 'what if' scenarios. However, if equalities are not of interest, these constraints could be replaced by $1 \leq \sum_{i \in I} x_{ij} \leq b_j$ inequalities and anyway an assignment with no transported goods is allowed by the formulation.
 
 Note that when $b_j = 1$ for all stores, i.e., when each store $j \in J$ can be served by only one DC, constraints \ref{ALLquant} and \ref{ALLrequest} force the entire quantity requested by store $j$, $req_j$, to be supplied by a single DC. The constraints \ref{ALLquant} thus become equations, the constraints \ref{ALLrequest} become redundant, and the constraints \ref{ALLcapacity} can be expressed by replacing $\sum_{j \in J}q_{ij}$ with $\sum_{j \in J}req_j x_{ij}$. With this substitution, problem SAP reduces to the standard GAP and can be solved by any of the methods described in \citet{matheuristics}.
 }
@@ -491,7 +491,7 @@ Formulation SAP with forecasted requests was used as a baseline for comparison. 
 
 $$ g_s= \min_{\phi_s}\left\{ c^\top \phi_s: \phi_s\in\mathcal T(\rho_s) \right\}, $$
 
-\noindent where $\mathcal T(\rho_s)$ accounts for demand and capacity constraints, and standardized the optimal values to prevent larger values from dominating, obtaining standardized values $\widetilde g_s$, and used them as the cost-exposure score in the entropy tilting formula \ref{eq:pOAformula}.
+\noindent where $\mathcal T(\rho_s)$ accounts for demand and capacity constraints, and standardized the optimal values to prevent larger values from dominating, obtaining standardized values $\widetilde g_s$, and used them as the cost-exposure score in the entropy tilting formula \ref{eq:tilting1}.
 
 In the transportation problem case, no storage cost is accounted and feasibility is guaranteed (see Sec. \ref{Sec:testcase}), capacities are the same as in SAP, demands are scenario demands $\rho_j^s$, while transportation cost coefficients are obtained by dividing the SAP $c_{ij}$ by the request of the corresponding customer. This makes the transportation problem a relaxation of the scenario’s allocation problem yielding a lower bound on the optimal allocation cost of serving scenario $s$. This captures network structure: origins, destinations, transport costs, capacities, and demand geography while keeping the computational cost acceptably low. The computational pipeline becomes:
 $$ \text{MEB scenario }\rho_s \rightarrow \text{transportation LP} \rightarrow (f_s,g_s) \rightarrow p_s^{\mathrm{OA}} \rightarrow \text{SAA / DRO models}. $$
@@ -523,7 +523,7 @@ In this formulation, since each demand $\rho_j^s$ derives from a specific realiz
 
 Optimizing formulation (SAA) determines the total quantity that each DC must handle. In terms of our logistical application, since each DC must maintain sufficient inventory to meet the anticipated demand during the designated period, the optimization of the retailer allocation translates directly into a quantification of the DC inventory and therefore of its required minimum size. The capacity $Q_{ext}$ of the external DC is a parameter in case of what-if analysis usage, it is computed as $Q_{ext} = max_{s\in S} \sum_{j\in J} q_{ext,j}^s$ in case of its optimization, in which case $I^* = I\backslash ext$. Thus, solving the allocation problem also solves directly or indirectly via what-if analyses the dimensioning question that motivated this research.
 
-As a remark, we note that in our use case when the bootstrapped trajectories contained prewhitened data, all observed correlation among series is implicitly modelled in the removed trend and seasonality components as no shared shock was observed, thus cross-store dependence is assumed to be fully captured by the deterministic trend and seasonal components, and residuals are treated as conditionally independent across stores. 
+As a remark, we note that in our case study when the bootstrapped trajectories contained prewhitened data, all observed correlation among series is implicitly modelled in the removed trend and seasonality components as no shared shock was observed, thus cross-store dependence is assumed to be fully captured by the deterministic trend and seasonal components, and residuals are treated as conditionally independent across stores. 
 
 \paragraph{BESO-DRO}
 
@@ -606,17 +606,17 @@ This section reports on the results of validating the predictive and prescriptiv
 
 \subsection{Predictive module tests}    \label{Subsec:predtest}
 
-The reliability of the forecasts of the demand time series need to be assessed before evaluating its downstream decision performance.
+The reliability of the demand forecasts needs to be assessed before evaluating its downstream decision performance.
 
 The objective of the predictive module is to forecast demand for each store, asking for a point forecast three months ahead.
-The available data in our use case consists of prewhitened time series for each of the 52 stores. Each series contains 45 values corresponding to four years of monthly data on relevant requests for each store, missing the last three months. The values for the subsequent three months are available for testing only, and are to be forecast.
+The available data in our case study consists of prewhitened time series for each of the 52 stores. Each series contains 45 values corresponding to four years of monthly data on relevant requests for each store, missing the last three months. The values for the subsequent three months are available for testing only, and are to be forecast.
 
 The core approach set out in this paper is based on the bootstrap method of Section \ref{Sec:BESOtheory}. The untilted results obtained using this method were validated against those obtained using several alternative forecasting algorithms: autoregressive, SARIMAX, Holt-Winters, MLP, RNN (LSTM), SVM, Random Forest and Gradient Boosting (XGBoost). The relevant hyperparameters were determined by means of the Optuna package \citep{optuna19}.
 
 We tested bootstrap forecasting with the following settings: 
 1) the bootstrap sets contained 75, 125 or 175 series; 
 2) the bootstrap sets were based on prewhitened series modelled by an AR(5) model (from python's \textit{statsmodels} v.0.15.0), where parameters were estimated using Yule-Walker equations \citep{BD91} before being generated by MEB; 
-3) the forecast of all the boosted series generated as above was tested with AR($p$), Random Forest or ARIMA. In the case of ARIMA, autoarima was only repeated on the first series of each bootstrap set. In the case of AR, the parameter $p$ was set for each series after a loop on different $p$ values, keeping the one that minimized the corresponding AIC value.
+3) the forecast of all the bootstrap replicates generated as above was tested with AR($p$), Random Forest or ARIMA. In the case of ARIMA, autoarima was only repeated on the first series of each bootstrap set. In the case of AR, the parameter $p$ was set for each series after a loop on different $p$ values, keeping the one that minimized the corresponding AIC value.
 
 Figure \ref{fig:distr} shows two examples of forecast distributions obtained for two different series. The green bars correspond to the distribution of the results obtained by the AR[p] model over the differently recolored alternatives of a series. The distribution is superimposed with lines representing the results of other forecasting algorithms applied to the original series.
 
@@ -685,16 +685,18 @@ The forecasts were compared using three cost functions: mean absolute error (MAE
 %\end{table}
 %\endgroup
 
-The relative merits of the different forecasting approaches are highlighted by critical difference diagrams based on the non-parametric Friedman test followed by a post-hoc Nemenyi test. These diagrams allow for a visual comparison of performance ranks and indicate whether the differences between classifiers are statistically significant \citep{D06}. In our case, the graphs were generated using the SciKit version \citep{SciKitCD} and plot the average rank across all series for each algorithm along the x-axis. Horizontal bars connect those that could not be considered statistically different.
+The relative merits of the different forecasting approaches are highlighted by critical difference diagrams based on the non-parametric Friedman test followed by a post-hoc Nemenyi test. These diagrams allow for a visual comparison of performance ranks and indicate whether the differences between forecasting methods are statistically significant \citep{D06}. In our case, the graphs were generated using the SciKit version \citep{SciKitCD} and plot the average rank across all series for each algorithm along the x-axis. Horizontal bars connect those that could not be considered statistically different.
 We report here ranking results, where ranks are computed on the corresponding forecasts for each series according to the quality of the considered function to emphasize how the algorithms perform relative to each other. Then, the rank of each function is averaged over all series.  
+
+Although the benefits of bagging for forecasting have been documented in the literature, the magnitude of the improvement observed here is somewhat surprising and is likely attributable, at least in part, to the specific characteristics of the demand series under consideration.
 
 Figure \ref{fig:ywar75} 
 %and \ref{fig:ywar175} 
 shows a comparison of the ranks on MAE for the 75 series boostset.
 % and on MSE for the 175 series boostset. 
 Bootstrap point forecasts were obtained using the mean (fcast\_avg) or median (fcast\_50) of replicate forecasts.
-In both cases, as with all those tested (see Appendix \ref{app:errcost}), the accuracy of the boost forecasts is significantly higher than that obtained with alternative models. The results are consistent across bootstrap sizes for MAE and MSE (Appendix \ref{app:errcost}). Bias rankings differ, although the absolute reported bias remains below 1\% of the empirical mean for all methods.
-In the case of the problem of interest, these results show that tested AR–bootstrap structure combines competitive predictive accuracy with an interpretable base forecasting model.
+In both cases, as with all those tested (see Appendix \ref{app:errcost}), the accuracy of the bootstrap forecasts is significantly higher than that obtained with alternative models. The results are consistent across bootstrap sizes for MAE and MSE (Appendix \ref{app:errcost}). Bias rankings differ, although the absolute reported bias remains below 1\% of the empirical mean for all methods.
+In the case of the problem of interest, these results show that the tested AR–bootstrap structure combines competitive predictive accuracy with an interpretable base forecasting model.
 
 \begin{figure*}
 	\centering
@@ -716,7 +718,7 @@ In the case of the problem of interest, these results show that tested AR–boot
 % ==================================================================================================================
 \subsection{Prescriptive module tests}  \label{Subsec:prescrtest}
 
-The validation of the BESO framework was obtained comparing 6 different approaches to the solution of the test case instance:
+The validation of the BESO framework was obtained comparing 6 different approaches to the solution of the case study instance:
 \begin{description}
 \item[SAP] the baseline deterministic code using bagged bootstrap forecasts;
 \item[ETS] the same model as SAP using ETS forecasts;
@@ -726,45 +728,45 @@ The validation of the BESO framework was obtained comparing 6 different approach
 \item [WEK] a Wasserstein-based code structured following \cite{EK18};
 \end{description}
 
-The {\it ETS realization} was obtained using a parametric method which assumed a Gaussian distribution of forecasts from the request datasets. This comparison was conducted using scenarios derived from a Gaussian distribution based on the confidence intervals of the forecasts provided by an Holt-Winters ETS model \citep{HKOS08}.
+The {\it ETS realization} was obtained using a parametric method which assumed a Gaussian distribution of forecasts from the request datasets. This comparison was conducted using scenarios derived from a Gaussian distribution based on the confidence intervals of the forecasts provided by a Holt-Winters ETS model \citep{HKOS08}.
 
 %For WEK, for each historical rolling forecast origin $t$ and each store $j$, we compute the three-step-ahead empirical forecast error $ e_{t,j}^{(3)} = y_{t+3,j}-\hat y_{t+3|t,j} $. For the validation, we use the same AR predictor adopted in BESO, but without bootstrap resampling, which is an integral part of our proposal. We do not center the ambiguity set directly on the 45 raw monthly observations, since the series are short and nonstationary, and demand at the target seasonal period cannot be regarded as exchangeable with that of arbitrary historical months.
 %Using a minimum training length of 24 observations for the AR recursions yields 18 admissible forecast origins. The errors associated with each origin are retained jointly across stores and combined with the current three-step-ahead forecasts, thereby generating $N=18$ predictive demand scenarios $\rho^s$, $s\in S$. These scenarios provide a non-bootstrap empirical representation of predictive uncertainty and define the finite support of the Wasserstein benchmark.
 
-Given these input data, we ran experiments first to assess the effectiveness of each model on the use case data, then we study the impact of the variation of the remaining sets of parameters of the formulation, i.e., cardinality of the boostsets, number of splittable stores, and assumptions on inventory costs. These test reports on the sensitivity of the solution to variations in the instance coefficients. Appendix B of the Electronic Companion provides an initial study of the fitness landscape for the split-assignment problem, using a set of artificial benchmark instances.
+Given these input data, we ran experiments first to assess the effectiveness of each model on the case study data, then we study the impact of the variation of the remaining sets of parameters of the formulation, i.e., cardinality of the boostsets, number of splittable stores, and assumptions on inventory costs. These test assess the sensitivity of the solution to variations in the instance coefficients. 
 
-All reported experiments were conducted on the machine described at the beginning of this section. Every model parameters, not only BESO's, were determined using Optuna \citep{optuna19} on the training data, minimizing the corresponding model's cost function, including its lexicographic penalty for infeasibilities. Optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
+All reported experiments were conducted on the machine described at the beginning of this section. The parameters of all models, including BESO, were determined using Optuna \citep{optuna19} on the training data, minimizing the corresponding model's cost function, including its lexicographic penalty for infeasibilities. Optimization was achieved by means of the Gurobi solver \citep{gurobi} version 13.0.
 
-\subsubsection{Test case solution}
+\subsubsection{case study solution}
 
-Table \ref{table:compETS} presents a comparison of different models on the use case instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, ETS-SAA and an BESO-SAA working on scenarios obtained from the ETS forecasts as described at the beginning of the section; the last two columns compare two DRO approaches, BESO-DRO and WEK, run with $n=75$ and $\theta=1.0$. Data refer to averages over 5 runs for all nondeterministic methods.
+Table \ref{table:compETS} presents a comparison of different models on the case study instance, where results are based on the training set only. The first two columns present results of deterministic settings, ETS implements a SAP formulation with requests $req_j$ obtained as Holt and Winters forecasts of the historic request series while SAP implements the same model using forecasts obtained by bagging the bootstrapped series; columns 3 and 4 compare the results of two SAA methods, BESO-SAA and ETS-SAA, this last working on scenarios obtained from the ETS forecasts as described at the beginning of the section; the last two columns compare two DRO approaches, BESO-DRO and WEK, run with $n=75$ and $\theta=1.0$. Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.8}
 \begin{table}
 	\centering
 	\begin{tabular}{l|cccccc|}
- 		                  &  ETS  &    SAP   &  ETS-SAA & BESO-SAA & WEK     & BESO-DRO  \\
+ 		                     &  ETS  &    SAP   &  ETS-SAA & BESO-SAA & WEK     & BESO-DRO  \\
 		\hline                                                     
-		Assign. Cost      & 19769 & 20604    & 19918.27 & 20529.78 & 19990.33&  20543.12 \\
-		Optimality gap\%  &    0  &    0     &  0       & 0        & 0       & 0         \\
-		Infeasibilities   &    0  &    0     &  0       & 0        & 0       & 0         \\
-		num.variables     &   468 &    468   & 19708    & 19708    & 19784   &  19709    \\
-		num.constraints   &   316 &    316   & 19852    & 19852    & 25477   &  19952    \\
-		num.non zeros     &  1092 &    1092  & 66508    & 66508    & 662683  & 255451.2  \\
-		t.Cpu             & 10.37 &    10.17 &   155.87 & 101.97   & 183.46  &    114.08 \\
+		Assignment Cost      & 19769 & 20604    & 19918.27 & 20529.78 & 19990.33&  20543.12 \\
+		Optimality gap (\%)  &    0  &    0     &  0       & 0        & 0       & 0         \\
+		Infeasibilities      &    0  &    0     &  0       & 0        & 0       & 0         \\
+		num.variables        &   468 &    468   & 19708    & 19708    & 19784   &  19709    \\
+		num.constraints      &   316 &    316   & 19852    & 19852    & 25477   &  19952    \\
+		num.non zeros        &  1092 &    1092  & 66508    & 66508    & 662683  & 255451.2  \\
+		CPU time (s)         & 10.37 &    10.17 &   155.87 & 101.97   & 183.46  &    114.08 \\
 		\hline
 	\end{tabular}
-	\caption{Solution and model data on the use case instance and 75 bootstrap set}
+	\caption{Solution quality and model dimensions for the real-world instance with 75 scenarios}
 	\label{table:compETS}
 \end{table}
 \endgroup
 
-The models of the pairs ETS / SAP and BESO-SAA / ETS-SAA have the same structure and consequently the same dimensions, they differ only in the value of the forecasted parameters. BESO-DRO has different number of nonzeros because of the resampling step, a different random seed changes its constraint matrix or nonzero count, while the number of rows and columns stays fixed.
+The models of the pairs ETS / SAP and BESO-SAA / ETS-SAA have the same structure and consequently the same dimensions, they differ only in the value of the forecasted parameters. BESO-DRO has different number of nonzero coefficients because of the resampling step, a different random seed changes its constraint matrix or nonzero count, while the number of rows and columns stays fixed.
 
 The results for the optimality gap and infeasibilities refer to the application of the models to the training data, where all models obtained solutions that could accommodate all requests. The smaller deterministic models were solved fastest, the SAA models were slower on average and the DRO ones took the longest. The bootstrap-based stochastic models were consistently faster than their respective counterparts. BESO-DRO, which has an additional column ($z$) and 100 extra constraints, is only slightly slower than BESO-SAA, but faster than WEK, which has a denser constraint matrix and more constraints.
 
-Table \ref{table:resETS} presents the results for the use case instance provided by the alternative methods. For each of the four available centers and for each method, it shows the expected peak delivery from the DC ($peak$), the true delivery computed by applying the optimized solution to the actual end-of-year data ($act$) and the overload induced by the actual data ($ovr$). Data refer to averages over 5 runs for all nondeterministic methods.
+Table \ref{table:resETS} presents the results for the case study instance provided by the alternative methods. For each of the four available centers and for each method, it shows the expected peak delivery from the DC ($peak$), the true delivery computed by applying the optimized solution to the actual end-of-year data ($act$) and the overload induced by the actual data ($ovr$). Data refer to averages over 5 runs for all nondeterministic methods.
 
 \begingroup
 \renewcommand{\arraystretch}{0.9}
@@ -793,18 +795,20 @@ The increased robustness derives from the application of MEB, which samples from
 
 \begin{figure*}
 	\centering
-	\includegraphics[width=0.75\linewidth]{figs/compDistr.eps}%
+	\includegraphics[width=0.75\linewidth]{figs/compDistr.png}%
 	\caption{Comparison of distributions on 75 bootstrapped series}
 	\label{fig:compDistr75}
 \end{figure*}
 
 To avoid restricting the comparison to a single instance, we conducted a rolling-origin evaluation using our real-world data. Starting with 36 months on the prewhitened series, we obtained 10 instances by forecasting three months ahead and recoloring the forecast, then advancing the origin one month at a time. While the resulting series overlap and are not independent, the prewhitening limits the correlation as a side-effect of the reduction of serial dependence within a series. The results are consistent with those in Tables \ref{table:compETS} and \ref{table:resETS} in that the ETS method proposes an infeasible solution in month 7, while all the other methods remain feasible until the final month, overloaded by ETS-SAA and WEK as already reported.
 
+While providing a realistic setting for assessing the practical applicability of the proposed framework, the real-world instance proved relatively undemanding from an optimization perspective, thereby limiting its ability to discriminate among the alternative approaches in terms of their robustness to demand uncertainty.
+
 \subsubsection{Artificial instances} \label{Subsub:ArtificialInstances}
 
-The use case test instance was ultimately easy to solve, in order to assess the impact of the modelling choices implemented in BESO we generated artificial benchmark instances structurally similar to the use case one, but much more demanding for achieving eventual feasibility. The artificial instances vary only network structure (distances, capacities, splits), while demand series are always real, because testing the forecasting module on data from our own generator could privilege specific methods. 
+The case study test instance was ultimately easy to solve, in order to assess the impact of the modeling choices implemented in BESO we generated artificial benchmark instances structurally similar to the case study one, but much more demanding for achieving eventual feasibility. The artificial instances vary only network structure (distances, capacities, splits), while demand series are always real, because testing the forecasting module on data from our own generator could privilege specific methods. 
 
-Specifically, we generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the test case. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The specific computing formula, assuming DC are sorted by increasing distances, is:
+Specifically, we generated 7 instances for each configuration of number of stores ($ncust$), number of DCs ($ncent$), and number of splittable stores ($b$). The travel costs were obtained by randomly selecting $ncust$ rows and $ncent$ columns from a large distance matrix, whose values were computed as the actual road distances between points located in the same area as the case study. DC handling costs were increasing with the decrease of the average travel cost from the DC to the stores according to the formula ${\bf h} = ({\bar d} - 0.33 * ({\bf d} - {\bar d})) / {\bf Q}$ where {\bf h} is the vector of handling costs, {\bf Q} is the vector of center capacities, {\bf d} is the array of distances between each center and its nearest customer and ${\bar d}$ its average value. Store requests were forecasted as described. Note that the distance matrix is asymmetric, as it was computed within a city area. DC capacities were exponentially lower with their centrality. The specific computing formula, assuming DC are sorted by increasing distances, is:
 
 $
 c_j=
@@ -816,7 +820,7 @@ $
 
 \noindent with $T=\mathrm{round}(\alpha R)$,$S=\sum_{r=1}^{n} r^{w}$, where R is the sum of all customers' request, and $\alpha$ and $w$ are parameters. Splittable clients were chosen in decreasing request order.
 
-We used a baseline configuration similar to the usecase one, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis is presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameters values and were obtained by means of the {\em matplotlib} package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution that was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
+We used a baseline configuration similar to that of the case study, with 50 customers, 5 centers, no splittable customer and a total center capacity equal to $125\%$ of the total demand and optimized all BESO parameters by means of the Optuna package \citep{optuna19} obtaining the following configuration: $\kappa=2, \gamma=0.5, \mu=0.5, m=75, d=25$. Detailed results of the local sensitivity analysis are presented in Appendix \ref{app:artificial}. All subsequent figures in this Section show box-plots for comparing the impact of varying parameter values and were obtained by means of the {\em matplotlib} package \citep{H07}. The plots show a green triangle corresponding to a mean value and a thick orange line corresponding to the median. The box extends from the first quartile to the third quartile of the data, while the whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range from the box. The points past the end of the whiskers are considered to be outliers. These statistics were computed by plugging the actual end-of-year validation values into the solution that was computed using only the training part of the data series. Note that, as reported in Appendix \ref{app:artificial}, no infeasibility was obtained when optimizing on training data alone.
 
 
 \paragraph{Robustness}
@@ -910,7 +914,7 @@ Conversely, an increase in the available space at the DCs permits to derive less
 
 \paragraph{Computational cost}
 
-Finally, Figure \ref{fig:cputime} shows the impact of different parameter values on the CPU time for the solution, axis label $tbdro$ stands for CPU time of BESO-DRO, $nscen$ for number of scenarios. In the case of instances with 50 customers and 5 centers, optimality was always achieved well within the allotted time, and scenario generation required a GPU time (at most 3 seconds) negligible with respect to MILP optimization.
+Finally, Figure \ref{fig:cputime} shows the impact of different parameter values on the CPU time for the solution, axis label $tbdro$ stands for CPU time of BESO-DRO, $nscen$ for number of scenarios. In the case of instances with 50 customers and 5 centers, optimality was always achieved well within the allotted time, and scenario generation required a CPU time (at most 3 seconds) negligible with respect to MILP optimization.
 
 The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 almost doubles the solution time (Figure \ref{fig:cpug}a), and the number of scenarios considered in the scenario set (Figure \ref{fig:cpuns}b).
 
@@ -955,9 +959,9 @@ BESO-DRO carries no finite-sample guarantee, and dependence across series is rep
 % --- Start Appendices Here ---
 \begin{APPENDICES}
 \vspace*{-0pt}
-\section{Appendix A: Cost function values} \label{app:errcost}
+\section{Cost function values} \label{app:errcost}
 
-This section reports the absolute values of the various cost functions, which were calculated using the forecast errors obtained by averaging the corresponding errors for each of the 52 test case series described in the paper.
+This section reports the absolute values of the various cost functions, which were calculated using the forecast errors obtained by averaging the corresponding errors for each of the 52 case study series described in the paper.
 
 \begin{table}[h]
 	\centering
@@ -979,7 +983,7 @@ This section reports the absolute values of the various cost functions, which we
 			\hline
 		\end{tabular}
 	}
-	\caption{Error costs for the 75 series boostset.}
+	\caption{Forecast accuracy measures for the 75 series boostset.}
 	\label{table:app75}
 \end{table}
 
@@ -1003,7 +1007,7 @@ This section reports the absolute values of the various cost functions, which we
 			\hline
 		\end{tabular}
 	}
-	\caption{Error costs for the 125 series boostset.}
+	\caption{Forecast accuracy measures for the 125 series boostset.}
 	\label{table:app125}
 \end{table}
 
@@ -1027,15 +1031,15 @@ This section reports the absolute values of the various cost functions, which we
 			\hline
 		\end{tabular}
 	}
-	\caption{Error costs for the 175 series boostset.}
+	\caption{Forecast accuracy measures for the 175 series boostset.}
 	\label{table:app175}
 \end{table}
 
-The functions reported in the columns are: bias, Means Absolute Percentage Error (MAPE), Mean Error (ME), Mean Absolute Error (MAE), Mean Percentage Error (MPE) and Root Mean Square Error (RMSE). Table \ref{table:app75} gives the cost values for the case of a boost set composed of 75 series, table \ref{table:app125} for the 125 series and table \ref{table:app175} for the 175 series sets.
+The functions reported in the columns are: bias, Mean Absolute Percentage Error (MAPE), Mean Error (ME), Mean Absolute Error (MAE), Mean Percentage Error (MPE) and Root Mean Square Error (RMSE). Table \ref{table:app75} gives the cost values for the case of a boostset composed of 75 series, table \ref{table:app125} for the 125 series and table \ref{table:app175} for the 175 series sets.
 
-All tables show significantly consistent results across all boost set sizes.
+All tables show significantly consistent results across all boostset sizes.
 
-\section{Appendix B: Artificial instances and parameter sensitivity} \label{app:artificial}
+\section{Artificial instances and parameter sensitivity} \label{app:artificial}
 
 The interest of the BESO method is not limited to the particular case study as it can be effective on any instance of this supply chain problem. To test the generality of the results, we generated a benchmark set with varying dimensions and coefficients as described in subsection \ref{Subsub:ArtificialInstances}. The study is of interest both for the analysis of sensitivity to control parameter values, and for assessing the computational complexity of the split-allocation problem as a combinatorial optimization problem.
 
@@ -1053,7 +1057,7 @@ Results are reported in table \ref{tab:results}, whose columns show:
 	\item[n.opt] number of instances solved to optimality in the allowed cpu time.
 \end{itemize}
 
-The first three parameters, $ncust/ncent$, $\alpha$ and $b$ are parameters of the instance generation routine reporting the number of customers and of centers, the exponent of the capacity computation formula and the number of splittable customers. The remaining parameters are the scenario-level tilting coefficients ($\gamma, \mu$), the store-level tilting parameter ($\kappa$), the number of resampled distributions ($m$) and the number ($d$) of draws in each of them in the DRO model.
+The first three parameters, $ncust/ncent$, $\alpha$ and $b$ are parameters of the instance generation routine reporting the number of customers and of centers, the aggregate capacity multiplier and the number of splittable customers. The remaining parameters are the scenario-level tilting coefficients ($\gamma, \mu$), the store-level tilting parameter ($\kappa$), the number of resampled distributions ($m$) and the number ($d$) of draws in each of them in the DRO model.
 
 \begin{table}[htbp]
 	\centering
@@ -1118,9 +1122,9 @@ Increasing $b$ makes the solution more expensive, since the handling cost rises 
 For $\gamma$, the DRO time is the variable that changes most. It almost triples, from 442 s to 1272 s, while allocation and handling costs and overloads stay essentially unchanged. 
 For $\mu$, the DRO time rises moderately, from 280 s to 477 s, and the other variables are almost constant. 
 For $\kappa$, the true overloads fall from 1.6 to 0.6 as $\kappa$ increases. The allocation cost rises slightly, by about 1\%, and the DRO time rises moderately. 
-Finally, $m$ and $d$ show no relevant differences. Costs and overloads are identical across their values, and the solution times vary only mildly (434--460 s for $m$, 370--445 s for $d$). The solution is therefore robust to the number of scenarios and draws. In every configuration, the DRO solution has no overloaded centers.
+Finally, $m$ and $d$ show no relevant differences. Costs and overloads are identical across their values, and the solution times vary only mildly (434--460 s for $m$, 370--445 s for $d$). The solution is therefore robust to the number of scenarios and draws. In every configuration, the DRO solution has no overloaded centers under the training scenarios.
 
-\section{Appendix C: DRO model properties} \label{app:proofs}
+\section{DRO model properties} \label{app:proofs}
 
 % ---- Recourse notation (to be aligned with the epigraph paragraph) --------------------------------------------------------
 % For each scenario s, the recourse problem is written as
@@ -1210,7 +1214,6 @@ To compare values of $\kappa$, we use common random numbers when drawing the til
 \end{equation}
 This is the resampling of Section~4.1.1, applied here also for $\kappa=1$. We write $c(x,\rho)=h(x)+R(x,\rho)$, where $R(x,\rho)$ is the optimal recourse cost of formulation (SAA) for integer demand $\rho\ge 0$, with $h_i,M\ge 0$ and fixed capacities.
 
-\medskip\noindent Effect of $\kappa$.
 \begin{proposition} \label{prop:kappa}
 	\ 
 	\begin{enumerate}
@@ -1247,7 +1250,7 @@ Let $y=(y_1,\dots,y_T)$ be the series to which MEB is applied, the prewhitened s
 
 \medskip\noindent Scale equivariance of the boostset.
 \begin{proposition} \label{prop:scale}
-	Consider two series $y$ and $y'$ belonging to the same location--scale family, $y=\mu+\sigma\varepsilon$ and $y'=\mu'+\sigma'\varepsilon'$, where $\varepsilon$ and $\varepsilon'$ are identically distributed stochastic processes with zero mean and unit	variance. We can couple them through a common $\varepsilon$, as in \ref{eq:coupling}, obtaining $y'=c+b\,y$ with $b=\sigma'/\sigma>0$.
+	Consider two series $y$ and $y'$ belonging to the same location--scale family, $y=\mu+\sigma\varepsilon$ and $y'=\mu'+\sigma'\varepsilon'$, where $\varepsilon$ and $\varepsilon'$ are identically distributed stochastic processes with zero mean and unit	variance. We can couple them through a common $\varepsilon$, obtaining $y'=c+b\,y$ with $b=\sigma'/\sigma>0$.
 	
 	Using the same uniform draws, $y'^{\,r}=c+b\,y^r$ for every $r$, so the variance across bootstrap replicates at each $t$
 	is multiplied by a factor $b^2$.
@@ -1270,7 +1273,7 @@ the corresponding error on $\varepsilon$. Its mean squared value is therefore pr
 \QED
 \endproof
 
-Series characterized by greater predictive uncertainty, as captured by the scale parameter $\sigma$, thus produce proportionally wider bootstrap sets. Since $\kappa$ acts on standardized forecasts, the store-level tilt is unaffected by this increase in scale. With $b\geq 1$ and an unchanged center, the scenarios become $\bar y+b(\rho^s-\bar y)$, and the maximum demand considered for each store cannot decrease. By Proposition~8, the robust limit of Proposition~10 therefore provides protection against a wider range of demand realizations, i.e., greater predictive uncertainty automatically translates into greater protection against extreme demand realizations in the robust limit.
+Series characterized by greater predictive uncertainty, as captured by the scale parameter $\sigma$, thus produce proportionally wider bootstrap sets. Since $\kappa$ acts on standardized forecasts, the store-level tilt is unaffected by this increase in scale. With $b\geq 1$ and an unchanged center, the scenarios become $\bar y+b(\rho^s-\bar y)$, and the maximum demand considered for each store cannot decrease. By Proposition \ref{prop:kappa}(i), the robust limit of Proposition \ref{prop:kappa}(iii) therefore provides protection against a wider range of demand realizations, i.e., greater predictive uncertainty automatically translates into greater protection against extreme demand realizations in the robust limit.
 
 \medskip\noindent Series length
 \begin{remark}
