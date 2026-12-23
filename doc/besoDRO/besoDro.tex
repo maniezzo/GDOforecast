@@ -141,27 +141,11 @@ University of Bologna, \EMAIL{vittorio.maniezzo@unibo.it}}
 
 %\abstract{
 \ABSTRACT{
-Many operational decisions must be taken before demand is known, on the basis of short
-demand histories affected by trend, seasonality or structural change. We propose Bootstrap
-Enhanced Scenario Optimization (BESO), a framework that turns such series into the scenario
-pool of a stochastic or distributionally robust program. A forecasting model is refitted on
-maximum entropy bootstrap replicates of each series, which retain the rank ordering of the
-observations without requiring stationarity, and the resulting forecasts become the
-scenarios. Two exponential tilts let demand levels and an inexpensive proxy of downstream
-cost shape the composition and the weights of the pool. The same pool supports a weighted
-sample average approximation and a distributionally robust model. Its ambiguity set, the
-convex hull of resampled scenario distributions, requires no choice of metric and adds only
-one constraint per resampled distribution. We characterize how the resampling and tilting
-parameters govern conservativeness. We also show that unbiased but more uncertain inputs
-lead to more conservative prescriptions. In a store-to-distribution-center allocation
-problem based on company data, BESO prescriptions absorbed the realized peak-season demand
-in every run, at about 3\% higher cost, whereas deterministic, Gaussian-scenario and
-Wasserstein benchmarks did not always do so. Artificial instances confirm that a single
-interpretable parameter trades cost for robustness. For managers, BESO makes the price of
-protection explicit and adjustable, using only the short histories and forecasting models
-that companies already have.}
+Operational decisions are often required before the relevant data are fully available, and must rest on short histories shaped by trend, seasonality, or structural change. We propose Bootstrap Enhanced Scenario Optimization (BESO), a framework that turns such series into the scenario pool of a stochastic or distributionally robust program. A forecasting model is refitted on maximum entropy bootstrap replicates of each series, and the resulting forecasts become the scenarios. 
+Two exponential tilts let demand levels and an inexpensive proxy of downstream cost shape the composition and the weights of the pool. The same pool supports both a weighted sample average approximation and a distributionally robust model. Its ambiguity set, the convex hull of resampled scenario distributions, requires no choice of metric and adds only one constraint per resampled distribution. We characterize how the resampling and tilting parameters govern conservativeness. 
+We also show that unbiased but more uncertain inputs lead to more conservative prescriptions. In a store-to-distribution-center allocation problem based on company data, BESO prescriptions absorbed the realized peak-season demand in every run, at about 3\% higher cost, whereas deterministic, Gaussian-scenario and Wasserstein benchmarks did not always do so. Artificial instances confirm that a single interpretable parameter trades cost for robustness. For managers, BESO makes the price of protection explicit and adjustable, using only the short histories and forecasting models that companies already have.}
 
-\FUNDING{This research was supported by [grant number, funding agency].}
+\FUNDING{This research was not supported by grants.}
 % Keywords
 \KEYWORDS{Stochastic programming, Distributionally Robust Optimization, Forecasting, Maximum Entropy Bootstrap, Two-echelon logistics}
 
@@ -173,42 +157,23 @@ that companies already have.}
 
 \section{Introduction} \label{Sec:intro}
 
-Many decisions must be taken before the parameters that determine their cost are known. Stochastic programming and distributionally robust optimization (DRO) address this setting by optimizing against, respectively, a probability distribution of those parameters or a set of such distributions. Both take as given something that in practice has to be constructed from data. The construction is particularly delicate when each uncertain parameter is observed only through a short time series affected by trend, seasonality or structural change. Parametric assumptions are then difficult to justify, and past observations cannot be treated as independent draws from the distribution that will govern the decision period. This raises the question that we address: how should scenarios, their probabilities and a protection against distributional error be obtained from data of this kind?
+Many decisions must be taken before the parameters that determine their cost are known. Stochastic programming and distributionally robust optimization (DRO) address this setting by optimizing against, respectively, a probability distribution of those parameters or a set of such distributions. Both take as given something that in practice has to be constructed from data. The construction is particularly delicate when uncertain parameters are observed only through short time series, typically characterized by trend, seasonality or structural change. Parametric assumptions are then difficult to justify, and past observations cannot be treated as independent draws from the distribution that will govern the decision period. This raises the question that we address: how should scenarios, their probabilities and a protection against distributional error be obtained from data of this kind?
 
 We propose \emph{Bootstrap Enhanced Scenario Optimization} (BESO), a general framework that leads from a collection of time series to a scenario-based stochastic or distributionally robust model. For each series, the maximum entropy bootstrap \citep{Vinod2006} generates replicates that retain the rank ordering of the observations; a forecasting model is fitted to each replicate, and the resulting forecasts define the scenarios. The framework prescribes neither the forecasting model nor the structure of the optimization problem. It requires that scenario costs can be evaluated and that a problem-dependent cost score, such as the value of a relaxation or of a heuristic solution, can be computed before optimization.
 
 Prediction and prescription are coupled in both directions, without iteration. The forecasts define the scenarios of the optimization model, while the data of that model shape the probabilities assigned to them. Neither the replicates nor the forecasting model is revised in the light of the optimization results. The coupling acts through two exponential tilts. The first, governed by a parameter $\kappa$, changes which forecasts of each series enter the scenario pool. The second reweights the resulting joint scenarios according to features of the scenarios themselves and to the cost score.
 
-The weighted pool supports two models. BESO-SAA minimizes the expected cost under the tilted distribution. BESO-DRO minimizes the worst-case expected cost over the convex hull of $m$ distributions, each obtained by resampling $d$ scenarios from that distribution. The ambiguity set is thus generated by the data and the resampling scheme, without choosing a metric or a moment description, and BESO-DRO requires only one additional variable and $m$ additional constraints with respect to BESO-SAA.
+The weighted pool supports two models: BESO-SAA minimizes the expected cost under the tilted distribution, while BESO-DRO minimizes the worst-case expected cost over the convex hull of $m$ distributions, each obtained by resampling $d$ scenarios from that distribution. The ambiguity set is thus generated by the data and the resampling scheme, without choosing a metric or a moment description, and BESO-DRO requires only one additional variable and $m$ additional constraints with respect to BESO-SAA.
 
 Our contributions are the following.
 \begin{enumerate}
-	\item We formalize, as a general framework, the generation of scenarios for
-	stochastic and distributionally robust programs from short, nonstationary
-	series, by refitting a forecasting model on maximum entropy bootstrap
-	replicates. A preliminary sample average form, with equally weighted scenarios,
-	was applied to dock door congestion by \citet{Maniezzo2025}. The two tilts, the
-	distributionally robust model and the analysis of their properties are new.
-	\item We make the composition and the probabilities of the scenario pool depend
-	on decision-relevant information, through explicit parameters that control the
-	degree of risk aversion and can be set to switch each mechanism off.
-	\item We characterize how the parameters affect conservativeness. BESO-DRO
-	converges to BESO-SAA as $d$ grows and to worst-scenario optimization as $m$
-	grows. When costs are nondecreasing in the uncertain parameters and the scenario
-	weights do not depend on $\kappa$, the optimal value is nondecreasing in
-	$\kappa$ and tends to that of a box-robust problem.
-	\item We show how the framework is instantiated on a split allocation problem
-	with uncertain demand, using company data, and we study its sensitivity to the
-	parameters on artificial instances.
+	\item We formalize, as a general framework, the generation of scenarios for stochastic and distributionally robust programs from short, nonstationary series, by refitting a forecasting model on maximum entropy bootstrap replicates. The general framework, including the two tilts, the distributionally robust model and the analysis of their properties are new, an intermediate version of the sample average form, with equally weighted scenarios, specific to dock door congestion was presented in \citet{Maniezzo2025}.
+	\item We make the composition and the probabilities of the scenario pool depend on decision-relevant information, through explicit parameters that control the degree of risk aversion and can be set to switch each mechanism off. 
+	\item We characterize how the parameters affect conservativeness. BESO-DRO converges to BESO-SAA as $d$ grows and to worst-scenario optimization as $m$ 	grows. When costs are nondecreasing in the uncertain parameters and the scenario weights do not depend on $\kappa$, the optimal value is nondecreasing in $\kappa$ and tends to that of a box-robust problem.
+	\item We show how the framework is instantiated on a split allocation problem with uncertain demand, using real-world company data, and we study its sensitivity to the parameters on artificial instances.
 \end{enumerate}
 
-The scope of the framework follows from its construction. It is intended for
-settings in which uncertainty about the forecasting model and its inputs matters
-more than period-specific random shocks, which the scenario pool does not
-simulate. The series are resampled separately, so that dependence among them is
-represented only to the extent that it is captured by common deterministic
-components. Finally, we do not claim a finite-sample out-of-sample guarantee for
-BESO-DRO.
+The framework is intended for settings in which uncertainty about the forecasting model and its inputs matters more than period-specific random shocks, which the scenario pool does not simulate. The series are resampled separately, so that dependence among them is represented only to the extent that it is captured by common deterministic components. Finally, we do not claim a finite-sample out-of-sample guarantee for BESO-DRO.
 
 The remainder of the paper is organized as follows.
 Section~\ref{Sec:literature} reviews the related literature,
@@ -224,107 +189,36 @@ A scenario-based model of decision making under uncertainty embodies three choic
 
 \paragraph{Scenario generation. }\label{sec:lit-generation}
 
-Stochastic programming with recourse represents uncertainty through a
-probability distribution of the unknown parameters
-\citep{Beale1955,Dantzig1955}, which in computations is usually replaced by a
-finite set of scenarios. Sample average approximation (SAA) draws them from the
-distribution, or uses the observations themselves, with equal weights
-\citep{ShapiroHomem1998}. Other methods construct a small set of scenarios that
-matches selected statistical properties \citep{HoylandWallace2001}, or that is
-close to a reference distribution in a probability metric
-\citep{Dupacova2003}. When covariates are observed, predictive prescriptions
-replace uniform weights with weights learned from the data, so as to approximate
-the conditional distribution of the uncertain parameters
-\citep{BertsimasKallus2020}; \citet{Sadana2025} survey this broader field of
-contextual optimization.
+Stochastic programming with recourse represents uncertainty through a probability distribution of the unknown parameters \citep{Beale1955,Dantzig1955}, which in computations is usually replaced by a finite set of scenarios. Sample average approximation (SAA) draws them from the distribution, or uses the observations themselves, with equal weights \citep{ShapiroHomem1998}. Other methods construct a small set of scenarios that matches selected statistical properties \citep{HoylandWallace2001}, or that is close to a reference distribution in a probability metric \citep{Dupacova2003}. When covariates are observed, predictive prescriptions replace uniform weights with weights learned from the data, so as to approximate the conditional distribution of the uncertain parameters \citep{BertsimasKallus2020}; \citet{Sadana2025} survey this broader field of contextual optimization.
 
-Demand series that are short and nonstationary fit these schemes poorly, since
-past observations can be regarded neither as independent nor as identically
-distributed. Resampling offers an alternative. The maximum entropy bootstrap
-\citep[MEB;][]{Vinod2006,VinodLopez2009} generates replicates of a time series
-that retain the rank ordering of the observations, without requiring
-stationarity or the choice of a block length. In forecasting, bootstrap
-aggregating improves the accuracy of exponential smoothing
-\citep{Bergmeir2016}, mainly because it mitigates model uncertainty
-\citep{Petropoulos2018}; in stochastic optimization, bagging has been used to
-bound optimality gaps from independent data \citep{LamQian2018}. In these uses
-the replicates are ultimately aggregated. We also retain them individually: the
-forecasting model is refitted on each replicate, and the resulting forecasts
-form the scenario pool.
+Demand series that are short and nonstationary, a common occurrence in actual applications, fit these schemes poorly, since past observations can be considered neither independent nor identically distributed. Resampling offers an alternative. The maximum entropy bootstrap \citep[MEB;][]{Vinod2006,VL09} generates replicates of a time series that retain the rank ordering of the observations, without requiring stationarity or the choice of a block length. In forecasting, bootstrap aggregating improves the accuracy of exponential smoothing \citep{Bergmeir2016}, mainly because it mitigates model uncertainty \citep{Petropoulos2018}; in stochastic optimization, bagging has been used to bound optimality gaps from independent data \citep{LamQian2018}. In these contexts the replicates are ultimately aggregated. We retain them individually: the forecasting model is refitted on each replicate, and the resulting forecasts form the scenario pool.
 
 \paragraph{Decision-aware prediction. } \label{sec:lit-decision}
 
 A forecast or a scenario set that is accurate in a statistical sense need not yield good decisions. The ``smart predict-then-optimize'' (SPO) framework of \citet{ElmachtoubGrigas2022} therefore trains the prediction model with a loss that measures the decision error induced by the prediction. Unlike in SPO, our forecasting model is not retrained on a decision loss, and the tilted distribution is not claimed to approximate the original stochastic program optimally.
 Within stochastic programming, problem-driven scenario generation uses the structure of the optimization model to select scenarios: \citet{HenrionRomisch2022} replace generic probability metrics with stability estimates based on problem data, and \citet{Fairbrother2019} concentrate scenarios in the region that determines a tail risk measure.
 
-Our weighting step shares the motivation of this work but is more modest. It
-applies an exponential tilt to the scenario probabilities, using as score an
-inexpensive cost proxy that does not depend on the first-stage decision. The
-forecasting model is not retrained on decision loss, and the tilted distribution
-is not claimed to approximate the original stochastic program optimally. It is a
-deliberately cost-aware reference distribution, whose degree of risk aversion is
-set by an explicit parameter. A second, store-level tilt determines which
-bootstrap forecasts enter the pool.
+Our weighting step shares the motivation of this work but adopts a computationally parsimonious approach. It applies an exponential tilt to the scenario probabilities, using an inexpensive cost proxy that does not depend on the first-stage decision. The forecasting model is not retrained on decision loss, and the tilted distribution is not claimed to approximate the original stochastic program optimally. It is a deliberately cost-aware reference distribution, whose degree of risk aversion is set by an explicit parameter. A second, store-level tilt determines which bootstrap forecasts enter the pool.
 
 \paragraph{Robustness and distributional uncertainty. }\label{sec:lit-dro}
 
-Distributionally robust optimization (DRO) evaluates each decision under the
-least favorable distribution in an ambiguity set; see \citet{Kuhn2025} for a
-survey. Such sets have been defined through moment information
-\citep{DelageYe2010}, $\phi$-divergences \citep{BenTal2013} and Wasserstein
-distances \citep{MohajerinKuhn2018}, and their size can be chosen so as to obtain
-statistical guarantees \citep{Bertsimas2018,Lam2019}.
+Distributionally robust optimization (DRO) evaluates each decision under the least favorable distribution in an ambiguity set; see \citet{Kuhn2025} for a survey. Such sets have been defined through moment information \citep{DelageYe2010}, $\phi$-divergences \citep{BTGN13} and Wasserstein distances \citep{MohajerinKuhn2018}, and their size can be chosen so as to obtain statistical guarantees \citep{Bertsimas2018,Lam2019}.
 
 The link between DRO and predictive modeling is well established.
-\citet{Kannan2023} center ambiguity sets on scenarios built from the point
-prediction and the residuals of a regression model. \citet{BertsimasVanParys2022}
-use the bootstrap to calibrate robustness: their prescriptions protect against a
-relative entropy neighborhood of the training data, chosen to limit
-disappointment on bootstrap samples. \citet{SummersKamgarpour2021} bootstrap the
-residuals of a linear regression and place a Wasserstein ball around the
-resulting distribution of parameter estimates. Both bootstrap approaches rely on
-independent resampling, of observations in the former and of residuals in the
-latter, and do not address serial dependence. Dependent data have been treated
-under explicit assumptions on the generating process, such as vector
-autoregression \citep{DouAnitescu2019} or a finite-state Markov chain
-\citep{LiSutterKuhn2021}.
+\citet{Kannan2023} center ambiguity sets on scenarios built from the point prediction and the residuals of a regression model. \citet{BertsimasVanParys2022} use the bootstrap to calibrate robustness: their prescriptions protect against a relative entropy neighborhood of the training data, chosen to limit disappointment on bootstrap samples. \citet{SummersKamgarpour2021} bootstrap the
+residuals of a linear regression and place a Wasserstein ball around the resulting distribution of parameter estimates. Both bootstrap approaches rely on independent resampling, of observations in the former and of residuals in the latter, and do not address serial dependence. Dependent data have been treated under explicit assumptions on the generating process, such as vector autoregression \citep{DouAnitescu2019} or a finite-state Markov chain \citep{LiSutterKuhn2021}.
 
-BESO-DRO takes a different and simpler route. Its ambiguity set is the convex
-hull of $m$ empirical distributions, each obtained by drawing $d$ scenarios from
-the cost-aware reference distribution. The worst case is therefore attained at
-one of $m$ known distributions, and the robust model has essentially the size of
-its SAA counterpart. In exchange, we do not establish a finite-sample
-out-of-sample guarantee: conservativeness is governed by $d$ and $m$, which are
-calibrated empirically.
+BESO-DRO takes a different and simpler route. Its ambiguity set is the convex hull of $m$ empirical distributions, each obtained by drawing $d$ scenarios from the cost-aware reference distribution. The worst case is therefore attained at one of $m$ known distributions, and the robust model has essentially the size of its SAA counterpart. In exchange, we do not establish a finite-sample out-of-sample guarantee: conservativeness is governed by $d$ and $m$, which are calibrated empirically.
 
 \paragraph{Demand uncertainty in allocation and inventory levels. } \label{sec:lit-application}
 
-Inventory management across several echelons has been studied since
-\citet{ClarkScarf1960}. When the demand distribution is unknown, data-driven
-methods prescribe order quantities directly from samples, with performance
-guarantees \citep{Levi2007}, or from samples enriched with covariates
-\citep{BanRudin2019}; these results mainly concern replenishment quantities.
-Our problem is a tactical, single-period one: stores are allocated to
-distribution centers, possibly splitting their service, and the delivered
-quantities are decided once demand is known. It is thus closer to assignment and
-location models with uncertain demand, such as the stochastic generalized
-assignment problems of \citet{AlbaredaSambola2006} and the stochastic robust
-location models of \citet{SnyderDaskin2006}. These models take scenarios or
-demand distributions as given. Our concern is how to obtain them when each store
+Inventory management across several echelons has been studied since \citet{ClarkScarf1960}. When the demand distribution is unknown, data-driven methods prescribe order quantities directly from samples, with performance guarantees \citep{Levi2007}, or from samples enriched with covariates \citep{BanRudin2019}; these results mainly concern replenishment quantities.
+Our problem is a tactical, single-period one: stores are allocated to distribution centers, possibly splitting their service, and the delivered quantities are decided once demand is known. It is thus closer to assignment and location models with uncertain demand, such as the stochastic generalized assignment problems of \citet{AlbaredaSambola2006} and the stochastic robust location models of \citet{SnyderDaskin2006}. These models take scenarios or demand distributions as given. Our concern is how to obtain them when each store
 offers only a short, nonstationary history.
 
 \paragraph{Positioning. }\label{sec:lit-positioning}
 
-Table~\ref{tab:positioning} compares our approach with the closest
-methodological references. To the best of our knowledge, the maximum entropy
-bootstrap has not previously been used to generate the scenario pool of a
-stochastic or distributionally robust program. Our contribution is a pipeline
-for short, nonstationary series that (i) obtains scenarios by refitting a
-forecasting model on MEB replicates; (ii) makes their composition and weights
-depend on demand level and on a proxy of downstream cost, through two
-exponential tilts; and (iii) derives from the same pool both a weighted SAA
-model and a computationally light DRO model. We study the properties of these
-models and assess them on a store allocation problem based on company data.
+Table~\ref{tab:positioning} compares our approach with the closest methodological references. To the best of our knowledge, the maximum entropy bootstrap has not previously been used to generate the scenario pool of a stochastic or distributionally robust program. Our contribution is a pipeline for short and nonstationary series that obtains scenarios by refitting a forecasting model on MEB replicates, makes their composition and weights depend on demand level and on a proxy of downstream cost, through two exponential tilts, and derives from the same pool both a weighted SAA model and a computationally light DRO model. We study the properties of these models and assess them on a store allocation problem based on company data.
 
 \begin{table}[t]
 	\centering
@@ -357,7 +251,7 @@ models and assess them on a store allocation problem based on company data.
 The test case, makes use of data that comes from an LSRT company that manages multiple retail stores in a large city in northern Italy, and was originally proposed in \citet{MZ23} for a different application that did not involve stochastic models. In this case, 52 stores provided aggregate sales time series data spanning at least 45 months prior to the forecast period, which is set at a three-month horizon, as detailed in the following. Each store maintains a small inventory, replenished by deliveries from one of four different distribution centers (DCs) in the area. The products are categorized into three lines: fresh, dry, and household. In this context, the focus has been exclusively on the logistics of dry and household goods, including product categories ranging from personal care items to basic electronics, from household goods to holiday decorations. For these product lines, DCs are required to maintain an aggregate inventory sufficient to cover a demand for a period of two weeks.
 
 The supply chain consists of a large distribution center (DC) in the northern suburbs of the city, a smaller DC in the south, and two small satellite facilities closer to the city center. The satellites have limited storage capacity, but they offer lower-cost and more timely service to the majority of the city's stores.  Notably, the three smaller DCs are owned by the company, whereas the fourth DC is situated in a leased facility.
-We are concerned only with the DC-to-store part of the network. Each store must be allocated to a DC so that the total monthly demand assigned to it does not exceed its effective monthly service capacity. This capacity is derived from the available storage space under the two-week inventory coverage requirement, accounting also for any local handling limits. It is assumed that the global handling and transportation capacities will always be sufficient to meet the aggregated demand. Both storage capacities and requests are quantified in terms of pallets, with no further granularity at this level. At the level of abstraction of interest, the cost of servicing a store from a DC is assessed based on the travel time required to transport goods between the two entities, independently of pallet volume. The alignment of transportation and rental costs was preprocessed prior to our involvement.
+We are concerned only with the DC-to-store part of the network. Each store must be allocated to a DC so that the total monthly demand assigned to it does not exceed its effective monthly service capacity. This capacity is derived from the available storage space under the two-week inventory coverage requirement, accounting also for any local handling limits. It is assumed that the global handling and transportation capacities will always be sufficient to meet the aggregated demand. Both storage capacities and requests are quantified in terms of pallets, with no further granularity at this level. At the level of abstraction of interest, the cost of servicing a store from a DC is assessed based on the travel time required to transport goods between the two entities, independently of pallet volume. Freight consolidation and routing choices are left to a subsequent operational refinement. The alignment of transportation and rental costs was preprocessed prior to our involvement.
 
 The ultimate goal of the analysis is to determine how much space to rent during the next peak demand period, the Christmas season, where the floorspace to rent is a direct function of the number of pallet to handle. To achieve this, we optimize the allocation of stores to DCs, taking into account transportation, handling and storage costs, optimizing the floorspace to rent or keeping it as an external parameter to be set by what-if simulation runs.
 
@@ -381,7 +275,7 @@ All codes and data are available in an anonymized format from the project reposi
 %----------------------------------------------------------------------------------------------------------------------------
 \section{Bootstrap Enhanced Scenario Optimization} \label{Sec:BESOtheory}
 
-The BESO framework integrates forecasting and optimization through bidirectional coupling: the forecasting component embeds optimization-relevant structure, while the optimization component is built on forecast outputs and their uncertainty characterization. As noted in Section \ref{Sec:intro}, this design is most appropriate when epistemic uncertainty dominates aleatoric uncertainty, i.e., when innovation noise and random shocks do not dominate forecast errors. Under these conditions, the point forecasts used by the optimizer may be inaccurate on short or non-stationary series, but they remain usable as long as their errors are not systematically biased or unstable. 
+The BESO framework integrates forecasting and optimization through bidirectional coupling: the forecasting ({\em predictive}) component embeds optimization-relevant structure, while the optimization ({\em prescriptive}) component is built on forecast outputs and their uncertainty characterization. As noted in Section \ref{Sec:intro}, this design is most appropriate when epistemic uncertainty dominates aleatoric uncertainty, i.e., when innovation noise and random shocks do not dominate forecast errors. Under these conditions, the point forecasts used by the optimizer may be inaccurate, but they remain usable as long as their errors are not systematically biased or unstable. 
 The two components can be integrated at different levels, resulting in two models: BESO-SAA and BESO-DRO.
 
 \subsection{The predictive component} \label{Subsec:predictive}
@@ -409,10 +303,9 @@ v) {\em Maximum entropy principle}: constructs a density by maximizing entropy u
 vi) {\em Flexibility}: can be applied to stationary and nonstationary series without mandatory detrending or differencing, with inferential validity depending on the setting.
 
 Two features of a series determine how widely its MEB replicates are spread. The first is its length $T$. The maximum entropy density assigns probability $1/T$ to each interval between consecutive order statistics, and the $k$-th sorted uniform draw deviates from the corresponding observation by roughly the sampling error of that quantile, which is proportional to $1/\sqrt{T}$.
+Shorter series thus yield more widely spread replicates and, after refitting, more widely spread forecasts. The second feature is the dispersion of the observed values, to which the spread is proportional. MEB responds to this dispersion independently from its source: a smooth trend and a noisy level with the same range receive comparable perturbations. Only the tail extension, which is based on the mean of successive values responds to noise as such. This is one reason to apply MEB to prewhitened series, as we do in Section \ref{Subsec:predictive}, since dispersion on the remaining series reflects the still unmodelled innovations.
 
-Shorter series thus yield more widely spread replicates and, after refitting, more widely spread forecasts. The second feature is the dispersion of the observed values, to which the spread is proportional. MEB responds to this dispersion whatever its source: a smooth trend and a noisy level with the same range receive comparable perturbations. Only the tail extension, which is based on a trimmed mean of $|x_t-x_{t-1}|$, responds to noise as such. This is one reason to apply MEB to prewhitened series, as we do in Section \ref{Subsec:predictive}, since dispersion on the remaining series reflects the still unmodelled innovations.
-
-Because MEB preserves the rank ordering and the mean, a bias or a structural break is reproduced in every replicate instead of showing up as a wider spread. The scenario pool therefore widens with parameter uncertainty, which grows as a series becomes shorter or noisier. It does not widen in response to bias, and it does not represent the innovation noise of the forecast period. Proposition \ref{prop:pippo} in Appendix~C shows how such a widening propagates to the optimal values.
+Because MEB preserves the rank ordering and the mean, a bias or a structural break is reproduced in every replicate instead of showing up as a wider spread. The scenario pool therefore widens with parameter uncertainty, which grows as a series becomes shorter or noisier. It does not widen in response to bias, and it does not represent the innovation noise of the forecast period. Proposition \ref{prop:scale} in Appendix~C shows how such a widening propagates to the optimal values.
 
 The Maximum Entropy Bootstrap (MEB) introduced by \cite{Vinod2004} is a multi–step resampling algorithm specifically designed for short and non–stationary time series, not a parametric entropy–maximization model. For clarity, we summarize the essential components of the classical MEB procedure \cite{VL09}:
 
@@ -424,48 +317,25 @@ The Maximum Entropy Bootstrap (MEB) introduced by \cite{Vinod2004} is a multi–
     \item restoration of the temporal ordering to preserve dependence structure.
 \end{enumerate}
 
-This algorithm produces bootstrap replicates that preserve local dependence patterns without requiring parametric assumptions. In our framework, MEB is used as originally defined and a core predictive model is fitted to each MEB replicate, its point forecasts over the horizon form one trajectory. The $n$ trajectories constitute the initial scenario pool.
+This algorithm produces bootstrap replicates that preserve local dependence patterns without requiring parametric assumptions. In our framework, MEB is used as originally defined and a core predictive model is fitted to each MEB replicate, its point forecasts over the horizon form one trajectory. The $n$ produced trajectories constitute the initial scenario pool.
 
 \vspace{0.2cm}
 \noindent\textbf{Entropy–tilting layer.}
 
-The bootstrapped trajectories, possibly computed on prewhitened data,
-define the scenarios used in the prescriptive component.
-Decision-relevant information enters through two successive exponential
-tilts, neither of which is part of the classical MEB algorithm. The first
-acts on the marginal forecast distribution of each store and modifies the
-composition of the scenario pool; the second acts on the resulting joint
-scenarios and assigns their probability weights.
+The bootstrapped trajectories, possibly computed on prewhitened data, define the scenarios used in the prescriptive component. Decision-relevant information enters through two successive exponential tilts, neither of which is part of the classical MEB algorithm. The first acts on the marginal forecast distribution of each store and modifies the composition of the scenario pool; the second acts on the resulting joint scenarios and assigns their probability weights.
 
 \paragraph{Store-level tilting.}
-For store $j \in J$, let $\hat{y}_j^r$, $r=1,\dots,n$, be the point
-forecast obtained from the $r$-th MEB replicate, and let $\bar{y}_j$ and
-$\sigma_j>0$ be the mean and standard deviation of these values. Setting
-$u_j^r=(\hat{y}_j^r-\bar{y}_j)/\sigma_j$, and given $\kappa>0$, each
-replicate receives the sampling probability
+For store $j \in J$, let $\hat{y}_j^r$, $r=1,\dots,n$, be the point forecast obtained from the $r$-th MEB replicate, and let $\bar{y}_j$ and $\sigma_j>0$ be the mean and standard deviation of these values. Setting $u_j^r=(\hat{y}_j^r-\bar{y}_j)/\sigma_j$, and given $\kappa>0$, each replicate receives the sampling probability
 \begin{equation}
 	\pi_j^r = \frac{\kappa^{u_j^r}}{\sum_{t=1}^{n}\kappa^{u_j^t}} .
 \end{equation}
-A tilted pool of size $n$ is then drawn with replacement according to
-$\pi_j$, independently for each store, each forecast being retained with
-its trajectory. The $s$-th draws of all stores jointly form scenario
-$\tau^s$. Values $\kappa>1$ over-represent high-forecast replicates and
-values $\kappa<1$ low-forecast ones. For $\kappa=1$ the step is skipped
-and the MEB pool is retained unchanged, as are the pools of stores with
-$\sigma_j=0$. Because forecasts are standardized store by store,
-$\kappa$ is scale-free: it is the ratio between the sampling
-probabilities of two replicates of the same store whose forecasts differ
-by one standard deviation.
+A tilted pool of size $n$ is then drawn with replacement according to $\pi_j$, independently for each store, each forecast being kept with its trajectory. The $s$-th draws of all stores jointly form scenario $\tau^s$. Values $\kappa>1$ over-represent high-forecast replicates and values $\kappa<1$ low-forecast ones. For $\kappa=1$ the step is skipped and the MEB pool is retained unchanged, as are the pools of stores with $\sigma_j=0$. Because forecasts are standardized store by store, $\kappa$ is scale-free: it is the ratio between the sampling probabilities of two replicates of the same store whose forecasts differ by one standard deviation.
 %For a roughly Gaussian pool, the tilt shifts each store's mean by about σⱼ ln κ, which is 0.69σⱼ for κ = 2
 
 Store-level tilting does not introduce any new forecast values for individual stores outside of the bootstrapped set. However, it generates joint demand vectors that may lie outside the convex hull of the untilted scenarios. This enlarges the ambiguity set, including higher-demand distributions.
 
 \paragraph{Scenario-level tilting.}
-Given the tilted pool $\tau^s$, $s\in S=\{1,\dots,n\}$, and the
-associated features $f_s$ and (optionally) $g_s$, both standardized
-across scenarios, we define the scenario weights
-$p_s^{OA}\propto\exp(\mu f_s+\gamma g_s)$ ($\gamma=0$ when only $f_s$
-is used). More explicitly,
+Given the tilted pool $\tau^s$, $s\in S=\{1,\dots,n\}$, and the (optional) associated features $f_s$ and $g_s$, both standardized across scenarios, we define the scenario weights $p_s^{OA}\propto\exp(\mu f_s+\gamma g_s)$. More explicitly,
 \begin{equation}
 p_s^{\mathrm{OA}} =
 \frac{\exp(\mu f_s+\gamma g_s)}
@@ -483,7 +353,7 @@ p^{\mathrm{OA}} =
 \end{equation}
 where $\Pi_n=\{p\ge0:\textstyle\sum_s p_s=1\}$. The features $f_s$ and $g_s$ are fixed independently of the decision variables of the final optimization. The resulting probabilities $p_s^{OA}$ solve an entropy-regularized weighting problem, with larger combined scores $\mu f_s+\gamma g_s$ receiving larger probabilities. The sign of the $\mu$ and $\gamma$ parameters permits one to steer the decision process according to a risk-averse versus optimistic attitude: if $g_s$ is a cost and the problem is a minimization, then $\gamma > 0$ overweights expensive scenarios and $\gamma < 0$ is optimistic.
 
-The features $f_s$ and $g_s$ are problem-dependent and the weights $\mu$ and $\gamma$ must be calibrated, possibly at an instance level (see Section \ref{Sec:results}), after the computation of the corresponding features. Both $f_s$ and $g_s$ should be computed before the final optimization, the $f_s$ are computed directly from instance data, while the $g_s$ approximate the contribution to the final cost of scenario $s$, such as a basic heuristic or a lower bound evaluated on each scenario, and as such influence the objective-aware probability of the scenario.
+The features $f_s$ and $g_s$ are problem-dependent, and the weights $\mu$ and $\gamma$ must be calibrated after the corresponding features have been computed, possibly at the instance level (see Section \ref{Sec:results}). Both $f_s$ and $g_s$ should be computed before the final optimization. The $f_s$ are computed directly from instance data, whereas the $g_s$ approximate the contribution of scenario $s$ to the final cost, for example through a basic heuristic or a lower bound evaluated on each scenario. The $g_s$ therefore influence the objective-aware probability of the scenario.
 
 Equation~(\ref{eq:tilting1}) does \emph{not} represent the classical MEB formulation, but a post–processing layer that adjusts scenario weights according to decision–relevant features. This distinction is important: MEB provides the empirical distributional structure, while entropy–tilting provides a mechanism to emphasize or down–weight specific trajectories within the optimization model.
 
@@ -497,7 +367,7 @@ To avoid ambiguity, throughout the paper we refer to this combined approach as \
 The set of bootstrap trajectories admits two related but conceptually distinct interpretations. 
 BESO uses bootstrap resampling to construct a data-driven family of plausible predictive distributions. This family naturally induces a bootstrap-based ambiguity set. A scenario-based formulation corresponds to optimization under the cost-aware reference distribution \(\widehat P_n^{\mathrm{OA}}\), while a worst-case formulation over the induced ambiguity set provides the corresponding DRO extension. Thus, while both constructions rely on the same underlying pool of bootstrap trajectories, the first averages uncertainty across trajectories within a single empirical distribution, whereas the second exploits resampling variability to represent ambiguity about the distribution itself. The two formulations give rise to two different robustified models and are detailed in the following subsections.
 
-Notationally, let \(x\in X\) denote the first-stage decision and let \(\xi \in \Xi\), represent the uncertain problem parameters. Conditional on the observed data and the generated scenario pool, \(\tau^1,\ldots,\tau^n\in\Xi\) denote fixed model-based scenarios for these parameters. For any realization \(\xi\in\Xi\), the total cost is $c(x,\xi)=h(x)+R(x,\xi)$, where $h(x)$ is the first-stage cost and $R(x,\xi)$ is the optimal recourse cost with $x$ fixed and $\xi$ observed. Expected costs are written as \(\mathbb E_P[c(x,\xi)]\), whereas scenario costs are written as \(c(x,\tau^s)\).
+Notationally, let \(x\in X\) denote the first-stage decision and let \(\xi \in \Xi\), represent the uncertain problem parameters. Conditional on the observed data and the generated scenario pool, \(\tau^1,\ldots,\tau^n\) denote fixed model-based scenarios for these parameters. For any realization \(\xi\in\Xi\), the total cost is $c(x,\xi)=h(x)+R(x,\xi)$, where $h(x)$ is the first-stage cost and $R(x,\xi)$ is the optimal recourse cost with $x$ fixed and $\xi$ observed. Expected costs are written as \(\mathbb E_P[c(x,\xi)]\), whereas scenario costs are written as \(c(x,\tau^s)\).
 
 \subsubsection{The SAA model}
 In the first interpretation, the trajectories are regarded as alternative realizations of a single predictive distribution. Given \(n\) trajectories \(\tau^s\), \(s\in S\), where $n$ is the number of predictive scenarios, assigning objective-aware probability to each of them yields the empirical distribution
@@ -510,9 +380,9 @@ The first-stage decision $x$ is common to all scenarios, while recourse decision
 \subsubsection{The DRO model}
 A second interpretation uses bootstrap resampling at the distributional level.
 We take the expectation {\it within} each bootstrap distribution, and the worst case {\it across} bootstrap distributions.
-This means that uncertainty within a bootstrap distribution is handled stochastically through expected recourse, while uncertainty about which bootstrap distribution results in the highest expected cost for the current decision is handled distributionally robustly.
+This means that uncertainty within a bootstrap distribution is handled stochastically through expected recourse, while uncertainty about which bootstrap distribution results in the highest expected cost for the current decision is handled in a distributionally robust way.
 
-The model is based on repeated resamples of the available trajectories, where draws are independent and made with replacement, conditional on the fixed pool and probabilities \(p^{\mathrm{OA}}\). Formally, let $I_{k1},\ldots,I_{kd} $ be series indices sampled from $S$ according to \(p^{\mathrm{OA}}\), $d$ being the number of scenario draws in each resample. If \(nt_{ks}\) is the number of times series \(s\) appears in resample \(k\), upon defining $ w_{ks}=\frac{nt_{ks}}{d}$ as the relative frequency of the series in resample \(k\), we can define a collection of empirical distributions
+The model is based on repeated resamples of the available trajectories, where draws are independent and made with replacement, conditional on the fixed pool and probabilities \(p^{\mathrm{OA}}\). Formally, let $I_{k1},\ldots,I_{kd} $ be series indices sampled from $S$ according to \(p^{\mathrm{OA}}\), $d$ being the number of scenario draws in each resample. If $\nu_{ks}$ is the number of times series \(s\) appears in resample \(k\), upon defining $ w_{ks}=\frac{\nu_{ks}}{d}$ as the relative frequency of the series in resample $k$, we can define a collection of empirical distributions
 
 $$
 \widehat P^{\,k} =\sum_{s\in S}w_{ks}\delta_{\tau^s}, \qquad k\in K,
@@ -524,9 +394,7 @@ $ \mathcal U_{m,d} = \operatorname{conv}\left\{ \widehat P^1,\ldots,\widehat P^m
 The resulting formulation minimizes cost under the worst-case distribution in \(\mathcal U_{m,d}\), thereby yielding a model which is distributionally robust with respect to reweightings of the scenario pool. The bootstrap now does not merely produce arbitrary scenarios: the trajectories represent the support points of a family of bootstrap-generated perturbations of the cost-aware reference distribution.
 The collection of bootstrap empirical distributions therefore provides a data-driven approximation to a family of plausible probability distributions, rather than a single assumed distribution. 
 
-The parameters $d$ and $m$ determine the ambiguity-set conservativeness and require empirical calibration; existing bootstrap-DRO works likewise, treating the ambiguity-set size or radius as a central calibration issue rather than an arbitrary implementation detail (similarly to what is addressed in \cite{SK21} for Wasserstein ambiguity sets around bootstrap parameter distributions). %They are free parameters, but it is reasonable to expect that they are both nondecreasing with $n$.
-%The scaling remark ("both nondecreasing with n") is asserted without reason. The χ² view supplies one. The radius scales roughly like n/d, so keeping d proportional to n keeps conservativeness roughly constant as the pool grows. Choosing d = n, the classical bootstrap convention, is a natural default worth recommending explicitly. The case for m growing with n is weaker, since larger m means more conservatism, not more accuracy. I'd either justify it or drop it.
-
+The parameters $d$ and $m$ determine the ambiguity-set conservativeness and require empirical calibration (similarly to what is addressed in \cite{SummersKamgarpour2021} for Wasserstein ambiguity sets around bootstrap parameter distributions). 
 The impact of the two parameters is described in the following, while formal proofs of the mentioned properties are presented in Appendix \ref{app:proofs}. 
 
 %Possible propositions.
@@ -536,11 +404,11 @@ The impact of the two parameters is described in the following, while formal pro
 For fixed $m$, increasing $d$ concentrates each distribution around the values 
 $\mathbb E[w_{ks}]=p_s^{\mathrm{OA}}$ and
 $\operatorname{Var}(w_{ks}) =\frac{p_s^{\mathrm{OA}}(1-p_s^{\mathrm{OA}})}{d}.$
-Thus, increasing $d$ eventually removes the distributional spread. This does not imply monotonicity for every finite realized sequence of resamples. Furthermore, increasing $d$ indefinitely makes BESO-DRO converge to BESO-SAA as the difference among resampled sets vanishes with size. Noting that for small $m$ BESO-DRO is more conservative than BESO-SAA only on average (see Propositions \ref{prop:lim-d} and \ref{prop:lim-m} in Appendix \ref{app:proofs}).
+Thus, increasing $d$ eventually removes the distributional spread, though this does not imply monotonicity for every finite realized sequence of resamples. Furthermore, increasing $d$ indefinitely makes BESO-DRO converge to BESO-SAA as the difference among resampled sets vanishes with size. Note that for small $m$ BESO-DRO is more conservative than BESO-SAA only on average.
 
 Increasing $m$, while retaining resamples, enlarges the ambiguity set: $\mathcal U_{m,d}\subseteq\mathcal U_{m+1,d}.$
 The worst-case objective is therefore pointwise nondecreasing, and its optimal value cannot decrease. 
-For fixed $d$, increasing $m$ indefinitely will almost surely yield worst-scenario optimization. For each scenario $s$, a resample containing $d$ copies of that scenario has probability $(p_s^{OA})^d>0$. As $m$ increases through independent resamples, every such resample appears almost surely. Since the scenario pool is finite, the ambiguity set eventually contains all the Dirac measures $\delta_{\tau^s}$, whose convex hull is the set of all probability distributions supported on that pool and the resulting model reduces to worst-scenario optimization.
+For fixed $d$, increasing $m$ indefinitely will almost surely yield worst-scenario optimization. For each scenario $s$, a resample containing $d$ copies of that scenario has probability $(p_s^{OA})^d>0$. As $m$ increases through independent resamples, every such resample appears almost surely. Since the scenario pool is finite, the ambiguity set eventually contains all the Dirac measures $\delta_{\tau^s}$, whose convex hull is the set of all probability distributions supported on that pool and the resulting model reduces to worst-scenario optimization (see Propositions \ref{prop:lim-d} and \ref{prop:lim-m} in Appendix \ref{app:proofs}).
 
 In that limit, the positive cost-aware probabilities no longer affect the objective. \(m\) therefore changes the eventual robustness of the model. Furthermore, considering that resampling corresponds to multinomial draws, the multinomial central limit theorem provides the basis for a link between $\mathcal U_{m,d}$ and $\phi$-divergence ball \cite{BTGN13}, but the approximation is poor when $d$ is not large relative to $n$, since many expected counts are small.
 %Each w_k is a scaled multinomial, so d·Σ_s (w_ks − p_s^OA)²/p_s^OA is approximately χ²_{n−1}. With high probability, each P̂^k therefore lies in a Pearson-χ² ball around P̂^OA of radius about χ²_{n−1,1−α}/d, and 𝒰_{m,d} is a random inner approximation of that ball.
@@ -576,7 +444,7 @@ The construction procedure for BESO-DRO is:
 
 We conclude the presentation by summarizing the three decision models we can derive from the bootstrap resampling:
 \begin{enumerate}
-  \item Deterministic (baseline): \(\displaystyle \min_{x\in X}c(x,\widehat\xi)\), with \( \widehat\xi=\frac1n\sum_{r=1}^{n}\bar{y}_r\) the bagged forecast from Section \ref{Subsec:predictive},
+  \item Deterministic (baseline): \(\displaystyle \min_{x\in X}c(x,\widehat\xi)\), with \( \widehat\xi=\frac1n\sum_{r=1}^{n}\bar{y}_r\) the bagged forecast (Section \ref{Subsec:predictive}),
   \item BESO-SAA, weighted SAA variant: \(\displaystyle \min_{x\in X}\sum_{s=1}^{n}p_s^{\mathrm{OA}}c(x,\tau^s)\),
   \item BESO-DRO:\(\displaystyle \min_{x\in X}\max_{k\in K}\sum_{s=1}^{n}w_{ks}c(x,\tau^s)\).
 \end{enumerate}
@@ -584,8 +452,8 @@ We conclude the presentation by summarizing the three decision models we can der
 %----------------------------------------------------------------------------------------------------------------------------
 \section{BESO for store allocation} \label{Sec:BESO2ech}
 
-The theoretical framework presented in Section \ref{Sec:BESOtheory} has been specified for the 2-echelon SAP problem described in Section \ref{Sec:testcase}.
-The predictive module produces bootstrapped trajectories and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and allocation restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC allocations while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double allocations considered in our test case. The formulation is as follows.
+The theoretical framework presented in Section \ref{Sec:BESOtheory} has been specified for the SAP problem described in Section \ref{Sec:testcase}.
+The predictive module produces objective-aware probabilities and point forecasts, which the prescriptive module uses to optimize the allocation of stores to distribution centers (DCs). For each optimization run, the handling and storage capacities -- in the following \textit{capacities} for short -- amounting to the required monthly requests are specified for all DCs, including the capacity rented in the third-party facility. The resulting solution provides an estimate of transportation and storage costs and identifies any demand shortfalls under the prescribed capacities and allocation restrictions. Different runs support what-if analyses, possibly including comparisons of alternative rented capacities besides the effect of fixing selected store-to-DC allocations while allowing others to vary, and the possibility of assigning selected stores to more than one DC, with double allocations considered in our test case. The formulation is as follows.
 
 \begin{align}
 	&(SAP) & z_{SAP} = \textbf{min } & \sum_{i \in I} \sum_{j \in J} ( c_{ij}x_{ij} + h_i q_{ij} ) \label{ALLobj}\\
@@ -619,7 +487,7 @@ As future store requests can only be forecast, we move to the stochastic setting
 The deterministic baseline version of Section \ref{Sec:BESOtheory} can be defined as SAP evaluated at point forecasts $req_j = \widehat \rho_j,\: j\in J$ obtained by bagging bootstrap forecasts (or by any other suitable forecasting method). Notice that forecasts can structurally take only non-negative values, and that forecasted values are rounded up to the next integer.
 
 \paragraph{Entropy tilting}
-Formulation SAP with forecasted requests was used as a baseline for comparison. Moving to BESO models requires the design of a suitable entropy tilting element, specific for problem SAP. This corresponds to specifying features $f_s$ and $g_s$ in a preprocessing step. The data-specific $f_s$ values were set to the standardized total demands of each scenario, while $g_s$ had to be computed with respect to optimization. We implemented this by solving, for each demand scenario \(\rho_s\), a simplified transportation problem as a transportation-based exposure proxy:
+Formulation SAP with forecasted requests was used as a baseline for comparison. Moving to BESO models requires the design of a suitable entropy tilting element, specific for problem SAP. This corresponds to specifying features $f_s$ and $g_s$ in a preprocessing step. The data-specific $f_s$ values were set to the standardized total demands of each scenario, while $g_s$ had to be computed with respect to optimization. We implemented this by solving a simplified transportation problem for each demand scenario $\rho_s$ and using its optimal cost as a proxy for the scenario's contribution to the final cost:
 
 $$ g_s= \min_{\phi_s}\left\{ c^\top \phi_s: \phi_s\in\mathcal T(\rho_s) \right\}, $$
 
@@ -634,7 +502,7 @@ $$ \text{MEB scenario }\rho_s \rightarrow \text{transportation LP} \rightarrow (
 A BESO-SAA reformulation transforms the formulation SAP into its {\it deterministic equivalent} \citep{D55} using the scenario forecasts computed on the bootstrap sets.
 The objective function now incorporates the quantities to be delivered to each store in different scenarios. Therefore, we consider the expected cost as a weighted average across these scenarios and include it in the objective function. 
 
-The resulting formulation is in formulation (SAA). The random demands $\rho_j$ are sampled in a finite number of scenarios. Let $\rho^s_j$ denote the integer-valued realization of $\rho_j$ in scenario $s$, $s \in S$, and let $p^{OA}_s$ be the objective-aware probability associated with scenario $s \in S$. The variables $\epsilon_{js}$ are slack variables for the customer service constraints, they ensure that for any first-stage decision there is a feasible recourse completion (relatively complete recourse). Additionally, the external warehouse capacity $Q_{ext}$ can be modelled by a variable when we want it optimized or treated as an external parameter in what-if analyses.
+The resulting formulation is formulation (SAA). The random demands $\rho_j$ are sampled in a finite number of scenarios. Let $\rho^s_j$ denote the integer-valued realization of $\rho_j$ in scenario $s$, $s \in S$, and let $p^{OA}_s$ be the objective-aware probability associated with scenario $s \in S$. The variables $\epsilon_{js}$ are slack variables for the customer service constraints, they ensure that for any first-stage decision there is a feasible recourse completion (relatively complete recourse). Additionally, the external warehouse capacity $Q_{ext}$ can be modelled by a variable when we want it optimized or treated as an external parameter in what-if analyses.
 
 Formulation SAA minimizes the weighted expected cost over bootstrap scenarios, with one common allocation ($x_{ij}$) and scenario-dependent recourse variables ($q^s_{ij}$) and ($\epsilon^s_j$). The common ($x$) across all scenarios provides the basis for a two-stage stochastic formulation. 
 
@@ -652,6 +520,7 @@ Formulation SAA minimizes the weighted expected cost over bootstrap scenarios, w
 \end{align}
 
 In this formulation, since each demand $\rho_j^s$ derives from a specific realization of the corresponding random variable $\rho_j$, the amounts to be delivered to each store $j \in J$ are scenario-specific. However, it is required to determine a unique allocation that allows to serve all stores in any proposed scenario. This last requirement may be infeasible, so the slack variables $\epsilon_{js}$ are needed in the formulation. They are heavily penalized in the objective function by appropriately high costs, implementing the primary concern of achieving feasibility.
+
 Optimizing formulation (SAA) determines the total quantity that each DC must handle. In terms of our logistical application, since each DC must maintain sufficient inventory to meet the anticipated demand during the designated period, the optimization of the retailer allocation translates directly into a quantification of the DC inventory and therefore of its required minimum size. The capacity $Q_{ext}$ of the external DC is a parameter in case of what-if analysis usage, it is computed as $Q_{ext} = max_{s\in S} \sum_{j\in J} q_{ext,j}^s$ in case of its optimization, in which case $I^* = I\backslash ext$. Thus, solving the allocation problem also solves directly or indirectly via what-if analyses the dimensioning question that motivated this research.
 
 As a remark, we note that in our use case when the bootstrapped trajectories contained prewhitened data, all observed correlation among series is implicitly modelled in the removed trend and seasonality components as no shared shock was observed, thus cross-store dependence is assumed to be fully captured by the deterministic trend and seasonal components, and residuals are treated as conditionally independent across stores. 
@@ -678,10 +547,8 @@ The WEK alternative implements a finite-support 1-Wasserstein DRO benchmark mode
 Therefore distributions are defined as $ \widehat P_n=\frac1n\sum_{s=1}^n\delta_{\rho^s}$, and the ambiguity set as $\mathcal U_{\mathrm W} = \left\{ P:\operatorname{supp}(P)\subseteq\Xi_n,\; W_1(P,\widehat P_n)\le \theta \right\}$, where $\Xi_n=\{\rho^1,\ldots,\rho^n\}$.
 
 Unlike the usual Wasserstein ball of \citet{EK18}, which may contain distributions supported outside the $n$ observed scenarios, WEK restricts them to the available finite support.
-
 So the model is defined as follows. Starting from the $n$ scenarios with associated demand vectors $ \rho^s=(\rho_1^s,\ldots,\rho_{|J|}^s)$, we compute the distances among them by means of the $L_1$ ground metric, $ D_{st} = \sum_{j\in J} |\rho_j^s-\rho_j^t| $. 
 Following the Wasserstein-DRO duality principle developed by \citet{EK18} we get the formulation WEK
-
 \begin{align}
 (WEK) \quad \min\quad& \sum_{i,j}c_{ij}x_{ij} +\lambda \theta +\frac1n\sum_s\zeta_s \\[1mm]
 \text{s.t.}\quad& \zeta_s\ge \sum_{i,j}h_iq_{ij}^{t} +M\sum_j\epsilon_j^t -\lambda D_{st} &&s,t\in S, \\
@@ -1045,7 +912,7 @@ Conversely, an increase in the available space at the DCs permits to derive less
 
 Finally, Figure \ref{fig:cputime} shows the impact of different parameter values on the CPU time for the solution, axis label $tbdro$ stands for CPU time of BESO-DRO, $nscen$ for number of scenarios. In the case of instances with 50 customers and 5 centers, optimality was always achieved well within the allotted time, and scenario generation required a GPU time (at most 3 seconds) negligible with respect to MILP optimization.
 
-The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 almost doubles the solution time (Figure \ref{fig:cpug}a), and the number of scenarios considered in the bootstrapped set (Figure \ref{fig:cpuns}b).
+The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 almost doubles the solution time (Figure \ref{fig:cpug}a), and the number of scenarios considered in the scenario set (Figure \ref{fig:cpuns}b).
 
 \begin{figure}
 	\FIGURE
@@ -1072,38 +939,13 @@ The two most impactful parameters are $\gamma$, whose increase from 0.5 to 2 alm
 
 \section{Conclusions and future directions} \label{Sec:conclusions}
 
-We have proposed Bootstrap Enhanced Scenario Optimization (BESO), a framework that turns short,
-nonstationary time series into the scenario pool of a stochastic or distributionally robust
-program. A forecasting model is refitted on maximum entropy bootstrap replicates, and its
-forecasts become the scenarios. Two exponential tilts let demand levels and an inexpensive cost
-proxy shape the composition and weights of the pool. Prediction and prescription are thus
-coupled in both directions, without iteration. The same pool supports a weighted SAA model and a
-DRO model whose ambiguity set, the convex hull of $m$ resampled distributions, requires no choice
-of metric and adds only one variable and $m$ constraints. We have characterized how $d$, $m$ and
-$\kappa$ govern conservativeness. We have also shown that, with unbiased forecasts, a more
-uncertain input, such as a shorter or noisier history, leads to more conservative prescriptions.
+We have proposed Bootstrap Enhanced Scenario Optimization (BESO), a framework that turns short, nonstationary time series into the scenario pool of a stochastic or distributionally robust problem. A forecasting model is refitted on maximum entropy bootstrap replicates, and its forecasts become the scenarios. Two exponential tilts let demand levels and an inexpensive cost proxy shape the composition and weights of the pool. Prediction and prescription are thus coupled in both directions, without iteration. The same pool supports a weighted SAA model and a DRO model whose ambiguity set, the convex hull of $m$ resampled distributions, requires no choice of metric and adds only one variable and $m$ constraints. We have characterized how $d$, $m$ and $\kappa$ govern conservativeness. We have also shown that, with unbiased forecasts, a more uncertain input, such as a shorter or noisier history, leads to more conservative prescriptions.
 
-In the store allocation case, bootstrap forecasts were more accurate than the alternatives
-tested. In every run, the bootstrap-based prescriptions absorbed realized demand without
-overloading any distribution center, at about 3\% higher assignment cost, and they were solved
-faster than their counterparts. On artificial instances, raising $\kappa$ from 0.5 to 2 reduced
-overloaded centers from 1.6 to 0.6 on average, for a cost increase of about 1\%.
+In the store allocation case, bootstrap forecasts were more accurate than the alternatives tested. In every run, the bootstrap-based prescriptions absorbed realized demand without overloading any distribution center, at about 3\% higher assignment cost, and they were solved faster than their counterparts. On artificial instances, raising $\kappa$ from 0.5 to 2 reduced overloaded centers from 1.6 to 0.6 on average, for a cost increase of about 1\%.
 
-For managers, BESO makes the price of robustness explicit and adjustable. The deterministic, SAA
-and DRO models come from the same data, and $\kappa$ expresses risk attitude in forecast units
-rather than as an abstract radius. Planners can therefore see what each degree of protection
-costs before committing to it. The framework requires only the short histories that companies
-typically hold. It keeps the forecasting model already in use, and it yields a model of
-essentially SAA size that answers what-if questions, such as how much space to rent for the peak
-season or which stores to split, within minutes. Stores with shorter or more volatile histories
-are hedged automatically. Bias, however, as arising from openings, promotions or structural
-change, still calls for managerial judgement.
+For managers, BESO makes the price of robustness explicit and adjustable. The deterministic, SAA and DRO models come from the same data, and $\kappa$ expresses risk attitude in forecast units rather than as an abstract radius. Planners can therefore see what each degree of protection costs before committing to it. The framework requires only the short histories that companies typically hold. It keeps the forecasting model already in use, and it yields a model of essentially SAA size that answers what-if questions, such as how much space to rent for the peak season or which stores to split, within minutes. Stores with shorter or more volatile histories are hedged automatically. Bias, however, as arising from openings, promotions or structural change, still calls for managerial judgement.
 
-BESO-DRO carries no finite-sample guarantee, and dependence across series is represented only
-through common deterministic components. Future work includes augmenting each trajectory with
-resampled residuals to represent aleatoric noise, joint resampling across series, learning the
-tilt parameters from decision outcomes, decomposition methods for larger instances, and
-applications to other decisions driven by short series.
+BESO-DRO carries no finite-sample guarantee, and dependence across series is represented only through common deterministic components. Future work includes augmenting each trajectory with resampled residuals to represent aleatoric noise, joint resampling across series, learning the tilt parameters from decision outcomes, decomposition methods for larger instances, and applications to other decisions driven by short series.
 
 % References 
 \bibliographystyle{informs2014} % 
@@ -1404,8 +1246,7 @@ The limit in (iii) is the box-robust problem over the range of the bootstrap for
 Let $y=(y_1,\dots,y_T)$ be the series to which MEB is applied, the prewhitened series in our experiments, and let $y^r$ denote its $r$-th bootstrap replicate.
 
 \medskip\noindent Scale equivariance of the boostset.
-\begin{proposition}
-	\label{prop:scale}
+\begin{proposition} \label{prop:scale}
 	Consider two series $y$ and $y'$ belonging to the same location--scale family, $y=\mu+\sigma\varepsilon$ and $y'=\mu'+\sigma'\varepsilon'$, where $\varepsilon$ and $\varepsilon'$ are identically distributed stochastic processes with zero mean and unit	variance. We can couple them through a common $\varepsilon$, as in \ref{eq:coupling}, obtaining $y'=c+b\,y$ with $b=\sigma'/\sigma>0$.
 	
 	Using the same uniform draws, $y'^{\,r}=c+b\,y^r$ for every $r$, so the variance across bootstrap replicates at each $t$
